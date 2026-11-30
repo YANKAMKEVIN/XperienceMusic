@@ -48,8 +48,10 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
   - **Filtre par thème (21 novembre 2026, branche `claude/suite`, pas encore vu à l'écran)** : migration
     `20261121000000_song_themes.sql` (colonne `songs.themes`, liste de textes vide par défaut) et script
     `supabase/scripts/song_themes_import.py` qui prépare le SQL des étiquettes à partir d'un CSV/JSON
-    (lien accords.app ou titre), sans jamais se connecter à la base. **À faire par Kevin** : appliquer
-    la migration puis l'import (étapes dans `docs/supabase-setup.md`, étape 6). Dans Chants, une rangée
+    (lien accords.app ou titre), sans jamais se connecter à la base. **Abandonné par Kevin le
+    30 novembre 2026** (« je n'ai plus envie de ce tri là ») : ni migration ni import, ne pas le reproposer.
+    Vérifié ce jour-là : la colonne `songs.themes` n'existe pas sur la base, donc le filtre reste caché.
+    Le code est gardé tel quel (Kevin n'a pas demandé de le retirer). Dans Chants, une rangée
     de thèmes apparaît sous les onglets dès qu'un chant en a un ; elle restreint les onglets et la
     recherche. Avant la migration, l'app lit les thèmes à part, ignore l'échec et cache le filtre.
   - **Liste allégée (21 novembre 2026, branche `claude/suite`, pas encore vue à l'écran)** : la liste ne
