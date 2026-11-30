@@ -74,7 +74,7 @@ class WeekViewModelTest {
             assertFalse(viewModel.state.value.canPublish)
             assertEquals(WeekTiming.CURRENT, viewModel.state.value.setlist?.timing)
             assertFalse(viewModel.state.value.isOffline)
-            assertEquals(3, viewModel.state.value.nextRehearsal?.daysLeft, "Saturday 10 Oct. to Tuesday 13 Oct.")
+            assertEquals(1, viewModel.state.value.nextRehearsal?.daysLeft, "Monday 12 Oct. to Tuesday 13 Oct.")
 
             viewModel.onEvent(WeekEvent.DownloadClicked)
             val after = expectMostRecentItem().offline!!
