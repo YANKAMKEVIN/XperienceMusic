@@ -64,7 +64,7 @@ class WeekViewModelTest {
             ObserveSyncStatusUseCase(songs, setlists),
             RefreshContentUseCase(songs, setlists),
             PlaybackController(FakeAudioPlayer(), { it }, CoroutineScope(UnconfinedTestDispatcher())),
-            GetTodayUseCase { LocalDate(2026, 10, 10) },
+            GetTodayUseCase { LocalDate(2026, 10, 12) },
             observePlanning(),
         )
         viewModel.state.test {
@@ -74,7 +74,7 @@ class WeekViewModelTest {
             assertFalse(viewModel.state.value.canPublish)
             assertEquals(WeekTiming.CURRENT, viewModel.state.value.setlist?.timing)
             assertFalse(viewModel.state.value.isOffline)
-            assertEquals(3, viewModel.state.value.nextRehearsal?.daysLeft, "Saturday 10 Oct. to Tuesday 13 Oct.")
+            assertEquals(1, viewModel.state.value.nextRehearsal?.daysLeft, "Monday 12 Oct. to Tuesday 13 Oct.")
 
             viewModel.onEvent(WeekEvent.DownloadClicked)
             val after = expectMostRecentItem().offline!!
@@ -104,7 +104,7 @@ class WeekViewModelTest {
             ObserveSyncStatusUseCase(songs, setlists),
             RefreshContentUseCase(songs, setlists),
             playback,
-            GetTodayUseCase { LocalDate(2026, 10, 10) },
+            GetTodayUseCase { LocalDate(2026, 10, 12) },
             observePlanning(),
         )
         viewModel.state.test {

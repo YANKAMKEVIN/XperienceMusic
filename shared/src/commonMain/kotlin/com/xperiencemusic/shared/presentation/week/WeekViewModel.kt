@@ -65,7 +65,12 @@ class WeekViewModel(
     // Null until the phone has a copy of the setlists: the schedule publishes nothing before, and
     // the screen would wait on it forever when the first load fails.
     private val week: Flow<WeekUiState?> = combine(observeSchedule(), selectedWeek, playback.state) { schedule, selected, playing ->
-        deriveWeekState(schedule, selected, playing.track?.audioPath?.takeIf { playing.isPlaying || playing.isLoading })
+        deriveWeekState(
+            schedule,
+            selected,
+            playing.track?.audioPath?.takeIf { playing.isPlaying || playing.isLoading },
+            comingService = BandWeek.startingFrom(getToday()).serviceDate,
+        )
     }.map<WeekUiState, WeekUiState?> { it }.onStart { emit(null) }
 
     val state: StateFlow<WeekUiState> = combine(
