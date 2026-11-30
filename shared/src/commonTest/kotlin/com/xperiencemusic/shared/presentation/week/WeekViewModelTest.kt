@@ -64,7 +64,7 @@ class WeekViewModelTest {
             ObserveSyncStatusUseCase(songs, setlists),
             RefreshContentUseCase(songs, setlists),
             PlaybackController(FakeAudioPlayer(), { it }, CoroutineScope(UnconfinedTestDispatcher())),
-            GetTodayUseCase { LocalDate(2026, 10, 10) },
+            GetTodayUseCase { LocalDate(2026, 10, 12) },
             observePlanning(),
         )
         viewModel.state.test {
@@ -104,7 +104,7 @@ class WeekViewModelTest {
             ObserveSyncStatusUseCase(songs, setlists),
             RefreshContentUseCase(songs, setlists),
             playback,
-            GetTodayUseCase { LocalDate(2026, 10, 10) },
+            GetTodayUseCase { LocalDate(2026, 10, 12) },
             observePlanning(),
         )
         viewModel.state.test {

@@ -187,6 +187,13 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
   Compose impose 0.144.6. Coil 3.5.0 s'aligne mais exige Kotlin 2.4 (essayé, iOS ne compile plus en 2.3.21) : à régler
   avec la montée de Kotlin, pas avant.
 
+- **Semaine en cours (30 novembre 2026, branche `claude/project-thread-161e0f`)**, demandé par Kevin après avoir vu le
+  15 novembre affiché le 30 : l'onglet Semaine s'ouvre toujours sur le prochain dimanche (aujourd'hui compris). Sans
+  setlist publiée pour ce dimanche, il est vide (« Pas encore de setlist pour dimanche 6 déc. » côté responsables,
+  compte à rebours côté membres), avec ses dates dans l'en-tête, au lieu de montrer la dernière setlist. Les semaines
+  passées et à venir restent dans la rangée horizontale de semaines. Remplace l'annonce « Dernière setlist publiée »
+  de la PR 22. Pas encore vu à l'écran.
+
 ## Reste à faire
 
 1. ~~**Moi (Supabase, SQL Editor).** Lancer les migrations `practice_days` et `voice_submissions`.~~ Fait le 13 octobre 2026.

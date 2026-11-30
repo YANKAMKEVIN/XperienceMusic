@@ -10,34 +10,41 @@ import com.xperiencemusic.shared.presentation.common.shortLabel
 import kotlinx.datetime.LocalDate
 
 /**
- * The week to show is [selected] when it is still kept, the current week otherwise.
+ * The weeks as tabs, and the one to show: [selected] when it is still kept, the week of
+ * [comingService] otherwise (the band week, its Sunday today or ahead).
+ *
+ * The week of [comingService] always has its tab once anything was published: with no setlist for
+ * it yet, it is shown empty ("Pas encore de setlist") rather than an older setlist, which members
+ * took for this week's. Past weeks stay one tap away in the row of weeks.
  * [playingRecordingPath] marks the song whose reference is playing.
  */
-fun deriveWeekState(schedule: SetlistSchedule, selected: LocalDate?, playingRecordingPath: String?): WeekUiState {
-    val index = schedule.weeks.indexOfFirst { it.setlist.serviceDate == selected }
-        .takeIf { it >= 0 } ?: schedule.currentIndex
-    fun timingOf(i: Int) = when {
-        i < schedule.currentIndex -> WeekTiming.PAST
-        i == schedule.currentIndex -> WeekTiming.CURRENT
+fun deriveWeekState(
+    schedule: SetlistSchedule,
+    selected: LocalDate?,
+    playingRecordingPath: String?,
+    comingService: LocalDate,
+): WeekUiState {
+    val published = schedule.weeks.associateBy { it.setlist.serviceDate }
+    val dates = if (published.isEmpty()) emptyList() else (published.keys + comingService).sorted()
+    val shown = selected?.takeIf { it in published } ?: comingService
+    fun timingOf(date: LocalDate) = when {
+        date < comingService -> WeekTiming.PAST
+        date == comingService -> WeekTiming.CURRENT
         else -> WeekTiming.AHEAD
     }
     return WeekUiState(
         isLoading = false,
-        weeks = schedule.weeks.mapIndexed { i, weekly ->
-            WeekTabUi(
-                serviceDate = weekly.setlist.serviceDate,
-                timing = timingOf(i),
-                isSelected = i == index,
-                isLastPublished = schedule.isLastPublished(i),
-            )
+        weeks = dates.map { date -> WeekTabUi(serviceDate = date, timing = timingOf(date), isSelected = date == shown) },
+        setlist = published[shown]?.toUi(timingOf(shown), playingRecordingPath),
+        shownWeek = if (dates.isEmpty()) {
+            null
+        } else {
+            published[shown]?.let { BandWeek(it.setlist.rehearsalDate, shown) } ?: BandWeek.startingFrom(shown)
         },
-        setlist = schedule.weeks.getOrNull(index)?.toUi(timingOf(index), playingRecordingPath, schedule.isLastPublished(index)),
     )
 }
 
-private fun SetlistSchedule.isLastPublished(index: Int) = isCurrentOver && index == currentIndex
-
-private fun WeeklySetlist.toUi(timing: WeekTiming, playingRecordingPath: String?, isLastPublished: Boolean) = WeekSetlistUi(
+private fun WeeklySetlist.toUi(timing: WeekTiming, playingRecordingPath: String?) = WeekSetlistUi(
     serviceDate = setlist.serviceDate,
     timing = timing,
     rehearsalDate = setlist.rehearsalDate,
@@ -54,7 +61,6 @@ private fun WeeklySetlist.toUi(timing: WeekTiming, playingRecordingPath: String?
             isPlaying = reference != null && reference.audioPath == playingRecordingPath,
         )
     },
-    isLastPublished = isLastPublished,
 )
 
 /**

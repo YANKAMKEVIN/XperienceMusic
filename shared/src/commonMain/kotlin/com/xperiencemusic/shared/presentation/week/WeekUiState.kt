@@ -1,5 +1,6 @@
 package com.xperiencemusic.shared.presentation.week
 
+import com.xperiencemusic.shared.domain.model.BandWeek
 import kotlinx.datetime.LocalDate
 
 import com.xperiencemusic.shared.presentation.common.MemberAvatarUi
@@ -8,8 +9,10 @@ data class WeekUiState(
     val isLoading: Boolean = true,
     /** Every kept week, in date order; empty when nothing was ever published. */
     val weeks: List<WeekTabUi> = emptyList(),
-    /** The week being looked at. */
+    /** The week being looked at; null when nothing is published for it. */
     val setlist: WeekSetlistUi? = null,
+    /** The dates of the week being looked at, published or not; null when nothing was ever published. */
+    val shownWeek: BandWeek? = null,
     val canPublish: Boolean = false,
     /** Pull-to-refresh under way. */
     val isRefreshing: Boolean = false,
@@ -53,8 +56,6 @@ data class WeekTabUi(
     val serviceDate: LocalDate,
     val timing: WeekTiming,
     val isSelected: Boolean,
-    /** The current week when its service is behind us: named by its date, not "Cette semaine". */
-    val isLastPublished: Boolean = false,
 )
 
 data class WeekOfflineUi(
@@ -81,8 +82,6 @@ data class WeekSetlistUi(
     val message: String?,
     val publishedBy: String,
     val songs: List<WeekSongUi>,
-    /** Nothing is published for this week yet: this is the last setlist, already sung. */
-    val isLastPublished: Boolean = false,
 ) {
     /** "Tout écouter" is worth a button from two references on. */
     val canPlayAll: Boolean get() = songs.count { it.hasReference } > 1

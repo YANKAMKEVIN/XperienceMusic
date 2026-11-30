@@ -75,7 +75,7 @@ import com.xperiencemusic.shared.resources.week_countdown_title
 import com.xperiencemusic.shared.resources.week_countdown_today
 import com.xperiencemusic.shared.resources.week_empty_text
 import com.xperiencemusic.shared.resources.week_empty_title
-import com.xperiencemusic.shared.resources.week_last_published_hint
+import com.xperiencemusic.shared.resources.week_empty_title_for
 import com.xperiencemusic.shared.resources.week_load_failed_title
 import com.xperiencemusic.shared.resources.first_load_failed_text
 import com.xperiencemusic.shared.resources.offline_retry
@@ -196,7 +196,7 @@ private fun WeekList(
         verticalArrangement = Arrangement.spacedBy(Spacing.m),
         modifier = Modifier.fillMaxSize(),
     ) {
-        item { WeekHeader(setlist?.let { rememberFormattingWords().range(it.rehearsalDate, it.serviceDate) }, state.me, onAccount) }
+        item { WeekHeader(state.shownWeek?.let { rememberFormattingWords().range(it.rehearsalDate, it.serviceDate) }, state.me, onAccount) }
         state.serving?.let { serving -> item { ServingLine(serving, onOpen = { onOpenService(serving.dates.first()) }) } }
         if (state.weeks.size > 1) item { WeekTabs(state.weeks, onSelect = { onEvent(WeekEvent.WeekSelected(it)) }) }
         if (state.isOffline) item { OfflineBanner(onRetry = { onEvent(WeekEvent.RefreshPulled) }, isRetrying = state.isRefreshing) }
@@ -210,15 +210,6 @@ private fun WeekList(
                 item {
                     Text(
                         stringResource(Res.string.week_past_hint),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else if (setlist.isLastPublished) {
-                // Without it, last week's setlist read as this week's: nothing else said it was already sung.
-                item {
-                    Text(
-                        stringResource(Res.string.week_last_published_hint),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -270,7 +261,8 @@ private fun EmptyWeek(state: WeekUiState, onPublish: () -> Unit) {
     if (state.canPublish || countdown == null) {
         EmptyState(
             icon = XmIcons.Notes,
-            title = stringResource(Res.string.week_empty_title),
+            title = state.shownWeek?.let { stringResource(Res.string.week_empty_title_for, rememberFormattingWords().dayAndDate(it.serviceDate)) }
+                ?: stringResource(Res.string.week_empty_title),
             text = stringResource(Res.string.week_empty_text),
             actionLabel = if (state.canPublish) stringResource(Res.string.action_publish_setlist) else null,
             onAction = onPublish,
@@ -342,8 +334,7 @@ private fun WeekTabs(weeks: List<WeekTabUi>, onSelect: (LocalDate) -> Unit) {
                 selected = week.isSelected,
                 onClick = { onSelect(week.serviceDate) },
                 label = {
-                    val isThisWeek = week.timing == WeekTiming.CURRENT && !week.isLastPublished
-                    Text(if (isThisWeek) stringResource(Res.string.week_this_week) else words.shortDayAndDate(week.serviceDate))
+                    Text(if (week.timing == WeekTiming.CURRENT) stringResource(Res.string.week_this_week) else words.shortDayAndDate(week.serviceDate))
                 },
                 colors = FilterChipDefaults.filterChipColors(
                     labelColor = if (week.timing == WeekTiming.PAST) {

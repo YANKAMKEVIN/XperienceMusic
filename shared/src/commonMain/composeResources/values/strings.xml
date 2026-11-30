@@ -182,6 +182,7 @@
     <!-- Week -->
     <string name="week_title">Semaine</string>
     <string name="week_empty_title">Pas encore de setlist</string>
+    <string name="week_empty_title_for">Pas encore de setlist pour %1$s</string>
     <string name="week_empty_text">Dès qu’elle est publiée, les chants de mardi et dimanche apparaissent ici pour tout le groupe.</string>
     <string name="week_countdown_days">%1$d j</string>
     <string name="week_countdown_today">Jour J</string>
@@ -356,7 +357,6 @@
         <item quantity="one">Setlist · %1$d chant</item>
         <item quantity="other">Setlist · %1$d chants</item>
     </plurals>
-    <string name="week_last_published_hint">Dernière setlist publiée · rien encore pour cette semaine</string>
     <string name="week_play_all">Tout écouter</string>
     <string name="week_play_reference">Écouter la référence de %1$s</string>
     <string name="week_pause_reference">Mettre en pause %1$s</string>
