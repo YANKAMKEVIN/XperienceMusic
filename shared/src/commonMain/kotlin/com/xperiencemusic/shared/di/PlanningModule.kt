@@ -1,10 +1,13 @@
 package com.xperiencemusic.shared.di
 
 import com.xperiencemusic.shared.data.local.FileAnnouncedMonthsStore
+import com.xperiencemusic.shared.data.local.FileKnownSetlistsStore
 import com.xperiencemusic.shared.domain.repository.AnnouncedMonthsStore
+import com.xperiencemusic.shared.domain.repository.KnownSetlistsStore
 import com.xperiencemusic.shared.domain.repository.ReminderScheduler
 import com.xperiencemusic.shared.domain.usecase.AdjustServiceUseCase
 import com.xperiencemusic.shared.domain.usecase.AnswerServiceUseCase
+import com.xperiencemusic.shared.domain.usecase.CheckForNewsUseCase
 import com.xperiencemusic.shared.domain.usecase.ObservePlanningUseCase
 import com.xperiencemusic.shared.domain.usecase.OpenPlanningMonthUseCase
 import com.xperiencemusic.shared.domain.usecase.SyncServiceRemindersUseCase
@@ -27,9 +30,11 @@ import kotlin.time.Clock
 /** Who serves when: the monthly planning, the answers and the phone's reminders. */
 val planningModule = module {
     single<AnnouncedMonthsStore> { FileAnnouncedMonthsStore(get()) }
+    single<KnownSetlistsStore> { FileKnownSetlistsStore(get()) }
     single<ReminderScheduler> { LocalizedReminderScheduler(get()) }
+    factoryOf(::CheckForNewsUseCase)
     factory {
-        SyncServiceRemindersUseCase(get(), get(), get(), get()) {
+        SyncServiceRemindersUseCase(get(), get(), get(), get(), get()) {
             Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
         }
     }

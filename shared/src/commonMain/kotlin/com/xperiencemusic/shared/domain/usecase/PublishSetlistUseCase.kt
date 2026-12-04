@@ -17,7 +17,7 @@ class PublishSetlistUseCase(
         if (setlist.songIds.isEmpty() || setlist.serviceDate < setlist.rehearsalDate) {
             return DomainResult.Failure(DomainError.INVALID_INPUT)
         }
-        val published = setlist.copy(publishedBy = member.profile.displayName)
+        val published = setlist.copy(publishedBy = member.profile.displayName, publisherId = member.id)
         return runRemote {
             setlists.publish(published)
             published

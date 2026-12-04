@@ -105,6 +105,7 @@ fun SetlistDto.toDomain() = Setlist(
     songIds = songs.sortedBy { it.position }.map { it.songId },
     message = message,
     publishedBy = publishedByName,
+    publisherId = publishedBy,
 )
 
 fun String.toExerciseStatus(): ExerciseStatus = enumOrNull<ExerciseStatus>(this) ?: ExerciseStatus.TODO

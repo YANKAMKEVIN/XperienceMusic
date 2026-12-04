@@ -10,6 +10,8 @@ data class Setlist(
     val songIds: List<String>,
     val message: String?,
     val publishedBy: String,
+    /** Null on a copy kept by an older version of the app, or once that member has left. */
+    val publisherId: String? = null,
 )
 
 /** A setlist with its songs resolved, ready to be shown. */

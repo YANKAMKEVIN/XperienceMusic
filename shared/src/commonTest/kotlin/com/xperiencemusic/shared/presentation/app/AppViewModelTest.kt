@@ -16,6 +16,7 @@ import com.xperiencemusic.shared.domain.usecase.RetrySessionUseCase
 import com.xperiencemusic.shared.domain.usecase.SignOutUseCase
 import com.xperiencemusic.shared.domain.usecase.SyncServiceRemindersUseCase
 import com.xperiencemusic.shared.fakes.FakeAnnouncedMonthsStore
+import com.xperiencemusic.shared.fakes.FakeKnownSetlistsStore
 import com.xperiencemusic.shared.fakes.FakeReminderScheduler
 import com.xperiencemusic.shared.fakes.FakeRemoteLoadStatus
 import com.xperiencemusic.shared.fakes.FakeSessionRepository
@@ -75,6 +76,7 @@ class AppViewModelTest {
                 schedule(setlists, songs),
                 reminders,
                 FakeAnnouncedMonthsStore(),
+                FakeKnownSetlistsStore(),
             ) { LocalDateTime(2026, 10, 28, 12, 0) },
             CatchUpUseCase(ObserveSyncStatusUseCase(songs, setlists), loads, RefreshContentUseCase(songs, setlists)),
         )

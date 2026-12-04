@@ -14,6 +14,9 @@ import com.xperiencemusic.shared.resources.reminder_eve_title
 import com.xperiencemusic.shared.resources.reminder_rehearsal_body
 import com.xperiencemusic.shared.resources.reminder_rehearsal_body_songs
 import com.xperiencemusic.shared.resources.reminder_rehearsal_title
+import com.xperiencemusic.shared.resources.reminder_setlist_body
+import com.xperiencemusic.shared.resources.reminder_setlist_body_songs
+import com.xperiencemusic.shared.resources.reminder_setlist_title
 import com.xperiencemusic.shared.resources.reminder_validated_body
 import com.xperiencemusic.shared.resources.reminder_validated_title
 import org.jetbrains.compose.resources.StringResource
@@ -46,6 +49,12 @@ class LocalizedReminderScheduler(
         val (title, body) = when (this) {
             is Reminder.MonthValidated -> strings.get(Res.string.reminder_validated_title, words.month(month)) to
                 strings.get(Res.string.reminder_validated_body, services.joinToString(", ") { words.shortDayAndDate(it) })
+            is Reminder.SetlistPublished -> strings.get(Res.string.reminder_setlist_title, words.shortDayAndDate(serviceDate)) to
+                if (songTitles.isEmpty()) {
+                    strings.get(Res.string.reminder_setlist_body)
+                } else {
+                    strings.get(Res.string.reminder_setlist_body_songs, songTitles.joinToString(", "))
+                }
             is Reminder.RehearsalEve -> strings.get(Res.string.reminder_rehearsal_title) to
                 if (songTitles.isEmpty()) {
                     strings.get(Res.string.reminder_rehearsal_body)
