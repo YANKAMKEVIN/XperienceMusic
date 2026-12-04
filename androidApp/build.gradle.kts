@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -13,6 +14,21 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
 
+// The release key never enters the repository: its location and passwords come from local.properties
+// (git-ignored) or the environment (CI). Without them the release build stays unsigned. See docs/release.md.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun releaseSecret(property: String, env: String): String? =
+    (localProperties.getProperty(property) ?: System.getenv(env))?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = releaseSecret("release.storeFile", "XM_RELEASE_STORE_FILE")
+val releaseStorePassword = releaseSecret("release.storePassword", "XM_RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = releaseSecret("release.keyAlias", "XM_RELEASE_KEY_ALIAS")
+val releaseKeyPassword = releaseSecret("release.keyPassword", "XM_RELEASE_KEY_PASSWORD")
+val hasReleaseKey = listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword).all { it != null }
+
 android {
     namespace = "com.xperiencemusic.app"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -21,8 +37,19 @@ android {
         applicationId = "com.xperiencemusic.app"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        // One place for both numbers: gradle.properties. The code goes up by one at every build shared.
+        versionCode = providers.gradleProperty("xm.versionCode").get().toInt()
+        versionName = providers.gradleProperty("xm.versionName").get()
+    }
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
     packaging {
         resources {
@@ -32,6 +59,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

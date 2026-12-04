@@ -202,6 +202,12 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
 - **Décisions de Kevin du 4 décembre 2026** : il va prendre un compte Google Play Developer et un compte Apple
   Developer (version signée, test interne, TestFlight) ; les notifications de setlist publiée sont à ajouter.
 
+- **Version signée et numérotée (4 décembre 2026)** : `xm.versionName` / `xm.versionCode` dans `gradle.properties`
+  (0.2.0, code 2) ; le build release se signe avec la clé décrite par `local.properties` (`release.*`) et reste
+  non signé sans elle ; la CI compile aussi le release. Marche à suivre dans `docs/release.md`. **À faire par
+  Kevin** : créer la clé (c'est lui qui tape les mots de passe). Un APK release ne s'installe pas par-dessus le
+  debug déjà partagé : chacun désinstalle une fois.
+
 ## Reste à faire
 
 1. ~~**Moi (Supabase, SQL Editor).** Lancer les migrations `practice_days` et `voice_submissions`.~~ Fait le 13 octobre 2026.

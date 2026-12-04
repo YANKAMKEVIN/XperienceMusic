@@ -12,3 +12,7 @@ iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/
 
 # Supabase CLI link state (project ref, pooler URL)
 supabase/.temp/
+
+# Release signing key: never in the repository (see docs/release.md)
+*.jks
+*.keystore
