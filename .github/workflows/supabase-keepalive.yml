@@ -1,0 +1,48 @@
+name: Supabase keep-alive
+
+# Supabase's free plan pauses a project after about a week without activity. Twice a week, this
+# asks the database one harmless question (public.keepalive(), see the migration of the same name)
+# so the band's server stays up through weeks when nobody opens the app.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions), the same two values as
+# local.properties: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. See docs/supabase-setup.md, step 7.
+#
+# GitHub turns scheduled workflows off after 60 days without any commit on the repository; it sends
+# an e-mail first, and "Enable workflow" on the Actions tab turns it back on.
+
+on:
+  schedule:
+    # Mondays and Thursdays at 06:17 UTC: never more than four days apart.
+    - cron: "17 6 * * 1,4"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ask the database for the time
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Call public.keepalive()
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "::error::Secrets SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are missing: see docs/supabase-setup.md, step 7."
+            exit 1
+          fi
+          status=$(curl --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors \
+            --output response.json --write-out "%{http_code}" \
+            --request POST "${SUPABASE_URL%/}/rest/v1/rpc/keepalive" \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            --header "Content-Type: application/json" \
+            --data "{}")
+          echo "HTTP $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::The database did not answer the keep-alive (HTTP $status). If the project is paused, restore it from the Supabase dashboard; if the function is missing, run the migration 20261204000000_keepalive.sql."
+            head -c 500 response.json || true
+            exit 1
+          fi
+          echo "The database answered: $(head -c 100 response.json)"

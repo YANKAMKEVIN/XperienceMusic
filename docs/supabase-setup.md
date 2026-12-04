@@ -35,6 +35,7 @@ seuls les nouveaux fichiers sont à exécuter :
 | `20261018030000_objective_recording_history.sql` | garde l'historique de toutes les prises envoyées ; un membre ne peut plus les effacer |
 | `20261019000000_objective_recordings_any_objective.sql` | les prises peuvent appuyer n'importe quel objectif du programme (pas seulement piano-c1 à c5), et renvoyer la même prise ne plante plus |
 | `20261121000000_song_themes.sql` | les thèmes des chants (colonne `themes`, vide par défaut) pour le filtre par thème : voir l'[étape 6](#6-thèmes-des-chants) |
+| `20261204000000_keepalive.sql` | la fonction `keepalive()` appelée deux fois par semaine pour que le projet ne se mette pas en pause : voir l'[étape 7](#7-garder-le-projet-actif) |
 
 ## 3. T'inviter comme Admin++
 
@@ -143,6 +144,27 @@ Rien de tout cela n'a été exécuté sur la base : c'est à toi de le faire, da
 Pour retirer tous les thèmes : `update public.songs set themes = '{}';` (le filtre disparaît).
 
 Le script a ses tests : `python3 -m unittest discover -s supabase/scripts`.
+
+## 7. Garder le projet actif
+
+L'offre gratuite de Supabase met un projet en pause après environ une semaine sans activité (par
+exemple pendant des vacances où personne n'ouvre l'app). Une tâche GitHub
+([`.github/workflows/supabase-keepalive.yml`](../.github/workflows/supabase-keepalive.yml)) pose
+une question sans conséquence à la base le lundi et le jeudi matin. Deux réglages, une seule fois :
+
+1. **Migration.** SQL Editor → New query : colle
+   [`supabase/migrations/20261204000000_keepalive.sql`](../supabase/migrations/20261204000000_keepalive.sql)
+   puis **Run**. Elle crée la fonction `keepalive()`, qui renvoie l'heure du serveur et ne lit
+   aucune table.
+2. **Secrets GitHub.** Sur le dépôt : Settings → Secrets and variables → Actions → New repository
+   secret, deux fois, avec les mêmes valeurs que dans `local.properties` :
+   `SUPABASE_URL` (l'adresse `https://….supabase.co`) et `SUPABASE_PUBLISHABLE_KEY`
+   (la clé `sb_publishable_…`, jamais la clé secrète).
+3. **Essai.** Onglet Actions → « Supabase keep-alive » → Run workflow : la tâche doit finir en vert.
+
+Si la tâche échoue, GitHub t'envoie un e-mail : son message dit quoi faire (projet en pause à
+relancer depuis Supabase, ou migration manquante). GitHub désactive les tâches planifiées après
+60 jours sans aucun commit sur le dépôt ; il prévient par e-mail et « Enable workflow » la relance.
 
 ## Ce que garantit le serveur
 

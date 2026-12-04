@@ -194,6 +194,14 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
   passées et à venir restent dans la rangée horizontale de semaines. Remplace l'annonce « Dernière setlist publiée »
   de la PR 22. Pas encore vu à l'écran.
 
+- **Maintien en activité de Supabase (4 décembre 2026, demandé par Kevin)** : migration
+  `20261204000000_keepalive.sql` (fonction `keepalive()`, appelable sans session, ne lit rien) et tâche
+  GitHub `supabase-keepalive.yml` (lundi et jeudi). **À faire par Kevin** : lancer la migration et créer les
+  deux secrets GitHub (`docs/supabase-setup.md`, étape 7) ; tant que ce n'est pas fait, la tâche échoue
+  avec un message qui le dit.
+- **Décisions de Kevin du 4 décembre 2026** : il va prendre un compte Google Play Developer et un compte Apple
+  Developer (version signée, test interne, TestFlight) ; les notifications de setlist publiée sont à ajouter.
+
 ## Reste à faire
 
 1. ~~**Moi (Supabase, SQL Editor).** Lancer les migrations `practice_days` et `voice_submissions`.~~ Fait le 13 octobre 2026.

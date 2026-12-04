@@ -443,4 +443,16 @@ do $$ begin
 end $$;
 
 reset role;
+
+-- Keep-alive: a visitor who is not signed in can call it, and still reads nothing.
+set role anon;
+do $$ begin
+    assert public.keepalive() is not null, 'the keep-alive answers without a session';
+    begin
+        perform 1 from public.songs limit 1;
+        assert false, 'a visitor who is not signed in reads no song';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
 \echo 'ALL RLS CHECKS PASSED'
