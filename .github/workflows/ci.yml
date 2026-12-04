@@ -26,7 +26,7 @@ jobs:
       - name: Unit tests
         run: ./gradlew :core:music:allTests :shared:testAndroidHostTest --continue
       - name: Android app
-        run: ./gradlew :androidApp:assembleDebug
+        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease
       - name: iOS framework
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
       - name: Test reports
