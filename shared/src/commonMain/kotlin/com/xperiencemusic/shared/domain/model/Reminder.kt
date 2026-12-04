@@ -17,6 +17,11 @@ sealed interface Reminder {
         override val id: String get() = "validated-$month"
     }
 
+    /** The setlist of [serviceDate] was published by someone else. Announced once. */
+    data class SetlistPublished(val serviceDate: LocalDate, val songTitles: List<String>, override val at: LocalDateTime) : Reminder {
+        override val id: String get() = "setlist-$serviceDate"
+    }
+
     /** The eve of Tuesday's rehearsal, for the Sunday the member serves. */
     data class RehearsalEve(val sunday: LocalDate, val songTitles: List<String>, override val at: LocalDateTime) : Reminder {
         override val id: String get() = "rehearsal-$sunday"

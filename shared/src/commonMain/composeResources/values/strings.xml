@@ -999,6 +999,9 @@
     <!-- Reminders -->
     <string name="reminder_validated_title">Planning de %1$s validé</string>
     <string name="reminder_validated_body">Tu sers : %1$s</string>
+    <string name="reminder_setlist_title">Nouvelle setlist : %1$s</string>
+    <string name="reminder_setlist_body">Ouvre l’app pour la découvrir.</string>
+    <string name="reminder_setlist_body_songs">Au programme : %1$s</string>
     <string name="reminder_rehearsal_title">Répétition demain</string>
     <string name="reminder_rehearsal_body">Travaille tes chants avant de venir : la répétition sert à mettre en commun.</string>
     <string name="reminder_rehearsal_body_songs">Travaille %1$s avant de venir : la répétition sert à mettre en commun.</string>

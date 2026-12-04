@@ -103,6 +103,14 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
   ouvre un mois, chacun répond « Je sers / Pas dispo » dans « Mes dispos », l'admin ajuste et valide.
   Rappels locaux (sans Firebase) : mois validé, veille de répétition (dimanches), veille de service,
   relance des réponses manquantes.
+- **Notification « nouvelle setlist » (4 décembre 2026), sans Firebase.** Le téléphone retient les services
+  dont il connaît déjà la setlist (`KnownSetlistsStore`, fichier `reminders/setlists.txt`) ; une setlist à
+  venir publiée par quelqu'un d'autre est annoncée une seule fois (`Reminder.SetlistPublished`). Le premier
+  passage sur un téléphone n'annonce rien. Sur Android, `NewsCheckWorker` (WorkManager, environ une fois par
+  heure, avec connexion) lance `CheckForNewsUseCase` même app fermée. **Limites assumées** : retard possible
+  d'une heure ou plus si le téléphone dort ; sur iPhone l'annonce n'arrive qu'à l'ouverture de l'app ; une
+  setlist modifiée n'est pas ré-annoncée. Un vrai push instantané demanderait Firebase (compte de Kevin) et
+  un envoi côté Supabase : à ne faire que si ce retard gêne le groupe.
 - **Parcours de croissance** Débutant → Confirmé → Pro, d'après le programme validé par Kevin
   (`data/seed/GrowthObjectives.kt`) : 7 objectifs par niveau pour piano, basse, batterie et chantres,
   chacun avec « Ce qu'on apprend » (fiche dépliable) et un critère de validation. Aucun ne cite un jour,
@@ -230,7 +238,7 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
 5. **Plus tard.**
    - ~~Passer l'envoi des mails de Gmail à **Brevo**.~~ Fait le 10 novembre 2026 (voir
      `docs/supabase-setup.md`, étape 4).
-   - Notifications quand une setlist est publiée (Firebase).
+   - ~~Notifications quand une setlist est publiée.~~ Fait le 4 décembre 2026 sans Firebase (voir plus haut).
    - Test sur un vrai iPhone (il faut un compte Apple Developer pour TestFlight).
    - Version Android release signée et numéro de version, pour diffuser l'APK au groupe.
    - Pages d'aide : une pour les membres, une pour le responsable des chants. **Première version le

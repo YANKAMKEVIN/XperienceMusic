@@ -12,6 +12,7 @@ data class SetlistDto(
     val message: String? = null,
     @SerialName("published_by_name") val publishedByName: String,
     @SerialName("setlist_songs") val songs: List<SetlistSongDto> = emptyList(),
+    @SerialName("published_by") val publishedBy: String? = null,
 ) {
     companion object {
         const val COLUMNS = "*, setlist_songs(position, song_id)"

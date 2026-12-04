@@ -71,7 +71,8 @@ Le groupe sert le vendredi (louange libre) et le dimanche.
    sont prévus.
 
 L'app te rappelle (notifications du téléphone) le mois validé, la veille de la répétition, la veille du
-service, et les réponses qui manquent.
+service, et les réponses qui manquent. Elle te prévient aussi quand une nouvelle setlist est publiée : sur
+Android dans l'heure qui suit, même app fermée ; sur iPhone à la prochaine ouverture de l'app.
 
 ## Ma progression
 

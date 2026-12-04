@@ -35,6 +35,8 @@ class LocalizedReminderSchedulerTest {
                 Reminder.RehearsalEve(LocalDate(2026, 11, 15), emptyList(), at),
                 Reminder.ServiceEve(LocalDate(2026, 11, 13), ServiceKind.FRIDAY, at),
                 Reminder.AnswersDue(LocalDate(2026, 12, 1), 3, LocalDate(2026, 11, 25), at),
+                Reminder.SetlistPublished(LocalDate(2026, 11, 8), listOf("À toi la gloire", "Amazing Grace"), at),
+                Reminder.SetlistPublished(LocalDate(2026, 11, 15), emptyList(), at),
             ),
         )
 
@@ -45,6 +47,8 @@ class LocalizedReminderSchedulerTest {
                 "reminder_rehearsal_title" to "reminder_rehearsal_body",
                 "reminder_eve_title" to "reminder_eve_friday",
                 "reminder_answers_title|décembre" to "reminder_answers_body|3|25 nov.",
+                "reminder_setlist_title|dim. 8 nov." to "reminder_setlist_body_songs|À toi la gloire, Amazing Grace",
+                "reminder_setlist_title|dim. 15 nov." to "reminder_setlist_body",
             ),
             sent.map { it.title to it.body },
         )
