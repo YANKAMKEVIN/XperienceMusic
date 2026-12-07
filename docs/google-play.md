@@ -12,11 +12,27 @@ Pages web exigées par Google (hébergées avec la page de connexion) :
 
 ## 1. La clé et le fichier de l'appli
 
-1. Créer la clé une fois, voir [`release.md`](release.md).
-2. Construire le fichier pour Google : `./gradlew :androidApp:bundleRelease`. Il sort dans
-   `androidApp/build/outputs/bundle/release/androidApp-release.aab`.
-3. À chaque nouvelle version : augmenter `xm.versionCode` de 1 (et `xm.versionName`) dans
-   `gradle.properties`, sinon Google refuse le fichier.
+Pas de nouvelle clé à créer : XperienceMusic est signée avec **la clé commune de Kevin**
+(`~/.kevin-android/kevin-apps.keystore`, alias `kevin`), celle de kevlegende et de ses autres applis.
+Le fichier pour Google (`.aab`) est construit par GitHub (workflow « Google Play »), pas sur le Mac.
+
+Une seule fois, sur le Mac, depuis le dossier de kevlegende (les scripts y vivent) :
+
+```bash
+bash mobile/creer-cle.sh XperienceMusic    # la clé commune -> secrets ANDROID_KEYSTORE_*
+bash mobile/play-secret.sh XperienceMusic  # l'accès à l'API Google Play -> PLAY_SERVICE_ACCOUNT_JSON
+```
+
+Il faut aussi les secrets `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` ([`supabase-setup.md`](supabase-setup.md),
+étape 7) : sans eux l'appli serait la démo, et le workflow refuse de l'envoyer.
+
+Ensuite, chaque fusion dans `main` construit l'AAB signé, lui donne un `versionCode` plus grand que le
+précédent (100 + numéro du run) et l'envoie en **test interne** avec la fiche de `fastlane/metadata/android`.
+Le fichier est aussi téléchargeable sur la page du run (Actions › Google Play › artefact
+`xperiencemusic-aab`).
+
+**La toute première fois**, l'API de Google ne sait pas créer l'appli : il faut envoyer ce premier AAB à
+la main (étape 5), en le prenant dans l'artefact du dernier run. Ensuite tout est automatique.
 
 ## 2. Créer l'appli dans la Play Console
 
@@ -118,13 +134,15 @@ Sans publicité.
 ```
 
 Graphiques : icône 512 × 512, image de présentation 1024 × 500, au moins 2 captures d'écran de téléphone
-(fichiers dans `docs/play-store/`).
+(fichiers dans `fastlane/metadata/android/fr-FR/images/`, contrôlés par `tools/play/play-fiche.mjs`).
+Les textes ci-dessus sont aussi dans ce dossier : c'est lui qui fait foi et qui part avec chaque version.
 
 ## 5. Le test interne
 
 1. **Tester › Tests internes › Créer une release**. Accepter « Signature d'application par Google Play ».
 2. Glisser le fichier `.aab`. Nom de la release : le numéro de version. Notes : ce qui change, en français.
-3. Onglet **Testeurs** : créer une liste avec l'adresse Gmail (celle du Play Store) de chaque membre.
+3. Onglet **Testeurs** : ajouter le groupe Google `kevin-creations-testeurs@googlegroups.com` (commun aux
+   applis de Kevin), ou une liste avec l'adresse Gmail (celle du Play Store) de chaque membre.
 4. **Enregistrer**, **Vérifier la release**, **Lancer le déploiement**.
 5. Copier le **lien d'inscription** des testeurs et l'envoyer au groupe : chacun l'ouvre sur son téléphone,
    accepte, puis installe depuis le Play Store.

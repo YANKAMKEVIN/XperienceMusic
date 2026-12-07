@@ -1,0 +1,120 @@
+name: Google Play
+
+# Builds the signed Android App Bundle (.aab) and, on every merge into main, sends it to the
+# Google Play internal testing track with the store texts of fastlane/metadata/android.
+# On a pull request it only builds and checks the bundle, nothing leaves GitHub.
+#
+# Repository secrets (Settings > Secrets and variables > Actions), see docs/google-play.md:
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD  Kevin's shared upload key (alias "kevin"),
+#                                                      set by kevlegende's mobile/creer-cle.sh
+#   PLAY_SERVICE_ACCOUNT_JSON                          Google Play API access, set by mobile/play-secret.sh
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY             the band's server; without them the app is the demo
+# Without PLAY_SERVICE_ACCOUNT_JSON nothing is sent. With it, a missing key or Supabase secret fails the
+# run rather than ship an unsigned or demo build.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bundle:
+    name: Signed bundle for Google Play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # Every run gets a bigger code than the last: Google Play refuses a code it has already seen.
+      VERSION_CODE: ${{ 100 + github.run_number }}
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Store listing follows Google's rules
+        run: |
+          node --test tools/play/play-fiche.test.mjs
+          node tools/play/play-fiche.mjs fastlane/metadata/android "$VERSION_CODE"
+      - name: Secrets needed to publish
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_BASE64/ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_PUBLISHABLE_KEY" ] || missing="$missing SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kevin.keystore"
+            {
+              echo "XM_RELEASE_STORE_FILE=$RUNNER_TEMP/kevin.keystore"
+              echo "XM_RELEASE_KEY_ALIAS=kevin"
+            } >> "$GITHUB_ENV"
+          fi
+          if [ -z "$missing" ]; then
+            echo "Signed with Kevin's upload key, connected to the band's server." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$PUBLISH" = "true" ] && [ "$HAS_PLAY" = "true" ]; then
+            echo "::error::Missing secrets:$missing. Google Play would get an unsigned or demo build. See docs/google-play.md."
+            exit 1
+          else
+            echo "::warning::Missing secrets:$missing. The bundle is built for checking only. See docs/google-play.md."
+            echo "Check-only build, missing:$missing" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the bundle
+        env:
+          XM_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          XM_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: ./gradlew --no-daemon :androidApp:bundleRelease -Pxm.versionCode="$VERSION_CODE"
+      - name: Check the bundle (package, version, signature)
+        run: |
+          AAB=androidApp/build/outputs/bundle/release/androidApp-release.aab
+          ls -la "$AAB"
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml | strings | grep -q "com.xperiencemusic.app" \
+            || { echo "::error::The bundle is not com.xperiencemusic.app"; exit 1; }
+          if [ -n "${XM_RELEASE_STORE_FILE:-}" ]; then
+            jarsigner -verify -verbose -certs "$AAB" > signature.txt || { tail -20 signature.txt; exit 1; }
+            grep -q "CN=Kevin Creations" signature.txt \
+              || { echo "::error::The bundle is not signed with Kevin's upload key"; exit 1; }
+          fi
+          mkdir -p out && cp "$AAB" out/xperiencemusic.aab
+          echo "Bundle: versionCode $VERSION_CODE, $(du -h out/xperiencemusic.aab | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xperiencemusic-aab
+          path: out/xperiencemusic.aab
+          retention-days: 30
+      - uses: ruby/setup-ruby@v1
+        if: env.PUBLISH == 'true' && env.HAS_PLAY == 'true'
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Send to the internal testing track (fastlane supply)
+        if: env.PUBLISH == 'true' && env.HAS_PLAY == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: |
+          bundle exec fastlane interne aab:out/xperiencemusic.aab version_code:"$VERSION_CODE"
+          echo "Google Play: versionCode $VERSION_CODE handled for the internal track." >> "$GITHUB_STEP_SUMMARY"
+      - name: Nothing sent
+        if: env.PUBLISH == 'true' && env.HAS_PLAY != 'true'
+        run: |
+          echo "Google Play: nothing sent (secret PLAY_SERVICE_ACCOUNT_JSON missing, see docs/google-play.md)." >> "$GITHUB_STEP_SUMMARY"
