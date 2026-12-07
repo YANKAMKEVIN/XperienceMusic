@@ -207,6 +207,10 @@ Tout est enregistré dans git (voir `git log` pour le dernier commit).
   GitHub `supabase-keepalive.yml` (lundi et jeudi). **À faire par Kevin** : lancer la migration et créer les
   deux secrets GitHub (`docs/supabase-setup.md`, étape 7) ; tant que ce n'est pas fait, la tâche échoue
   avec un message qui le dit.
+- **Google Play (7 décembre 2026)** : Kevin a un compte Google Play Developer. Plan : test interne d'abord
+  (`docs/google-play.md`, toutes les réponses du questionnaire). Suppression de compte dans l'appli
+  (`20261207000000_account_deletion.sql`, `DeleteAccountUseCase`), exigée par Google. Pages confidentialité et
+  suppression de compte dans le dépôt `xperience-music-connexion` (GitHub Pages).
 - **Décisions de Kevin du 4 décembre 2026** : il va prendre un compte Google Play Developer et un compte Apple
   Developer (version signée, test interne, TestFlight) ; les notifications de setlist publiée sont à ajouter.
 

@@ -17,6 +17,9 @@ enum class DomainError {
     ALREADY_INVITED,
     CANNOT_CHANGE_SELF,
 
+    /** The only super admin cannot delete their account: nobody could invite or manage the band. */
+    LAST_SUPER_ADMIN,
+
     /** The server could not send the sign-in e-mail (its e-mail settings, not the phone's network). */
     CODE_NOT_SENT,
     TOO_MANY_ATTEMPTS,

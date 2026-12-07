@@ -444,6 +444,55 @@ end $$;
 
 reset role;
 
+-- Deleting one's own account.
+insert into storage.objects (bucket_id, name) values
+    ('audio', 'submissions/00000000-0000-0000-0000-00000000000d/objectives/kept.m4a');
+insert into public.objective_recording_history (audio_path, member_id, objective_id, duration_seconds, submitted_at)
+values ('submissions/00000000-0000-0000-0000-00000000000d/objectives/kept.m4a',
+        '00000000-0000-0000-0000-00000000000d', 'b-breath', 10, now());
+set role authenticated;
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+    begin
+        perform public.request_account_deletion();
+        assert false, 'the last super admin cannot leave';
+    exception when insufficient_privilege then
+        assert sqlerrm = 'LAST_SUPER_ADMIN', 'the refusal says why';
+    end;
+end $$;
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
+do $$ begin
+    begin
+        perform public.delete_my_account();
+        assert false, 'an account is only deleted once asked for';
+    exception when no_data_found then null;
+    end;
+    delete from storage.objects where name like 'submissions/00000000-0000-0000-0000-00000000000d/%';
+    assert exists (select 1 from storage.objects where name like 'submissions/00000000-0000-0000-0000-00000000000d/objectives/kept.m4a'),
+        'a kept take stays frozen while the member stays';
+
+    perform public.request_account_deletion();
+    perform public.request_account_deletion();
+    assert public.is_leaving(), 'the request is recorded, twice is fine';
+    delete from storage.objects where name like 'submissions/00000000-0000-0000-0000-00000000000d/%';
+    assert (select count(*) from storage.objects where name like 'submissions/00000000-0000-0000-0000-00000000000d/%') = 0,
+        'a leaving member deletes all their takes';
+    perform public.delete_my_account();
+end $$;
+
+reset role;
+do $$ begin
+    assert not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000d'), 'the sign-in account is gone';
+    assert not exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-00000000000d'), 'the profile follows';
+    assert not exists (select 1 from public.invitations where email = 'member@band.test'), 'so does the invitation';
+    assert not exists (select 1 from public.objective_recording_history
+        where member_id = '00000000-0000-0000-0000-00000000000d'), 'and the take history';
+    assert not exists (select 1 from public.account_deletions), 'nothing of the request is left';
+    assert exists (select 1 from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), 'others stay';
+end $$;
+
 -- Keep-alive: a visitor who is not signed in can call it, and still reads nothing.
 set role anon;
 do $$ begin

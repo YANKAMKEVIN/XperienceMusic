@@ -91,3 +91,10 @@ Android dans l'heure qui suit, même app fermée ; sur iPhone à la prochaine ou
 
 Les chants, setlists et enregistrements déjà téléchargés restent lisibles. Un bandeau signale que tu lis la
 copie du téléphone, avec « Réessayer ». Le planning, les validations et l'envoi de ta voix demandent le réseau.
+
+## Mon compte
+
+Touche ton avatar en haut de Semaine. Tu y changes ton profil, ton avatar ou ta photo, tu ouvres cette aide et
+tu te déconnectes. « Supprimer mon compte » efface pour de bon ton profil, tes réponses au planning, ta
+progression, tes enregistrements de voix et ta photo ; pour revenir, il faudra une nouvelle invitation. Les
+chants et setlists du groupe restent.

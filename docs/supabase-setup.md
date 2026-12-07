@@ -36,6 +36,7 @@ seuls les nouveaux fichiers sont à exécuter :
 | `20261019000000_objective_recordings_any_objective.sql` | les prises peuvent appuyer n'importe quel objectif du programme (pas seulement piano-c1 à c5), et renvoyer la même prise ne plante plus |
 | `20261121000000_song_themes.sql` | les thèmes des chants (colonne `themes`, vide par défaut) pour le filtre par thème : voir l'[étape 6](#6-thèmes-des-chants) |
 | `20261204000000_keepalive.sql` | la fonction `keepalive()` appelée deux fois par semaine pour que le projet ne se mette pas en pause : voir l'[étape 7](#7-garder-le-projet-actif) |
+| `20261207000000_account_deletion.sql` | « Supprimer mon compte » dans l'app (exigé par Google Play) : sans elle, le bouton répond par une erreur |
 
 ## 3. T'inviter comme Admin++
 

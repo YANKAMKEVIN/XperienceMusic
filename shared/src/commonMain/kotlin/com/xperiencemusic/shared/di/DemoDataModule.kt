@@ -10,6 +10,7 @@ import com.xperiencemusic.shared.data.repository.InMemoryLearningRemote
 import com.xperiencemusic.shared.data.repository.InMemoryMembersRepository
 import com.xperiencemusic.shared.data.repository.InMemoryObjectiveRecordingRepository
 import com.xperiencemusic.shared.data.repository.InMemoryPlanningRepository
+import com.xperiencemusic.shared.data.repository.InMemoryAccountDeletion
 import com.xperiencemusic.shared.data.repository.InMemorySessionRepository
 import com.xperiencemusic.shared.data.repository.InMemorySetlistRepository
 import com.xperiencemusic.shared.data.repository.InMemorySongRepository
@@ -32,6 +33,7 @@ import com.xperiencemusic.shared.domain.repository.GrowthRepository
 import com.xperiencemusic.shared.domain.repository.MembersRepository
 import com.xperiencemusic.shared.domain.repository.ObjectiveRecordingRepository
 import com.xperiencemusic.shared.domain.repository.PlanningRepository
+import com.xperiencemusic.shared.domain.repository.AccountDeletion
 import com.xperiencemusic.shared.domain.repository.SessionRepository
 import com.xperiencemusic.shared.domain.repository.SetlistRepository
 import com.xperiencemusic.shared.domain.repository.SongRepository
@@ -43,6 +45,7 @@ import org.koin.dsl.module
 val demoDataModule = module {
     single { AppEnvironment(isDemo = true, demoCode = InMemorySessionRepository.DEMO_CODE) }
     single<SessionRepository> { InMemorySessionRepository(files = get()) }
+    single<AccountDeletion> { InMemoryAccountDeletion(get()) }
     single<SongRepository> { InMemorySongRepository(SampleSongs.all(get<DateProvider>().today())) }
     single<SetlistRepository> { InMemorySetlistRepository(SampleSetlist.around(get<DateProvider>().today())) }
     single<ExerciseRepository> { InMemoryExerciseRepository(SingerExercises.all) }

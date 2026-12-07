@@ -25,10 +25,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +42,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -80,6 +83,15 @@ import com.xperiencemusic.shared.resources.Res
 import com.xperiencemusic.shared.resources.account_avatar_label
 import com.xperiencemusic.shared.resources.account_change_avatar
 import com.xperiencemusic.shared.resources.account_edit_profile
+import com.xperiencemusic.shared.resources.account_delete
+import com.xperiencemusic.shared.resources.account_delete_cancel
+import com.xperiencemusic.shared.resources.account_delete_confirm
+import com.xperiencemusic.shared.resources.account_delete_error
+import com.xperiencemusic.shared.resources.account_delete_last_admin
+import com.xperiencemusic.shared.resources.account_delete_offline
+import com.xperiencemusic.shared.resources.account_delete_running
+import com.xperiencemusic.shared.resources.account_delete_text
+import com.xperiencemusic.shared.resources.account_delete_title
 import com.xperiencemusic.shared.resources.account_help
 import com.xperiencemusic.shared.resources.account_members
 import com.xperiencemusic.shared.resources.account_review
@@ -160,7 +172,14 @@ fun AccountScreenContent(
     var isPicking by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        snackbar.showSnackbar(getString(if (error == AccountError.PHOTO_UNREADABLE) Res.string.avatar_error_photo else Res.string.avatar_error_save))
+        val message = when (error) {
+            AccountError.PHOTO_UNREADABLE -> Res.string.avatar_error_photo
+            AccountError.SAVE_FAILED -> Res.string.avatar_error_save
+            AccountError.DELETE_FAILED -> Res.string.account_delete_error
+            AccountError.DELETE_OFFLINE -> Res.string.account_delete_offline
+            AccountError.LAST_SUPER_ADMIN -> Res.string.account_delete_last_admin
+        }
+        snackbar.showSnackbar(getString(message))
         onEvent(AccountEvent.ErrorShown)
     }
     Scaffold(
@@ -207,8 +226,21 @@ fun AccountScreenContent(
                     tint = MaterialTheme.colorScheme.error,
                     onClick = onSignOut,
                 )
+                MenuRow(
+                    icon = Icons.Filled.Delete,
+                    text = stringResource(if (state.isDeleting) Res.string.account_delete_running else Res.string.account_delete),
+                    tint = MaterialTheme.colorScheme.error,
+                    enabled = !state.isDeleting,
+                    onClick = { onEvent(AccountEvent.DeleteAccountClicked) },
+                )
             }
         }
+    }
+    if (state.isConfirmingDeletion) {
+        DeleteAccountDialog(
+            onConfirm = { onEvent(AccountEvent.DeleteAccountConfirmed) },
+            onDismiss = { onEvent(AccountEvent.DeleteAccountDismissed) },
+        )
     }
     if (isPicking) {
         AvatarPickerSheet(
@@ -307,6 +339,24 @@ private fun Tools(state: AccountUiState, onReview: () -> Unit, onValidate: () ->
     }
 }
 
+/** Says plainly what goes, since nothing comes back. */
+@Composable
+private fun DeleteAccountDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.account_delete_title)) },
+        text = { Text(stringResource(Res.string.account_delete_text)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(Res.string.account_delete_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.account_delete_cancel)) }
+        },
+    )
+}
+
 @Composable
 private fun MenuRow(
     icon: ImageVector,
@@ -314,10 +364,11 @@ private fun MenuRow(
     onClick: () -> Unit,
     count: Int = 0,
     tint: Color = MaterialTheme.colorScheme.onSurface,
+    enabled: Boolean = true,
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.actionHeight).clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = Spacing.xs),
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = tint)

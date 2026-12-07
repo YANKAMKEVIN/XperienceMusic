@@ -1,0 +1,134 @@
+# Publier sur Google Play
+
+Pas à pas pour Kevin, avec toutes les réponses à copier. On commence par le **test interne** : jusqu'à
+100 personnes, pas d'examen par Google, le groupe installe depuis le Play Store et reçoit les mises à jour
+tout seul. Pour une publication publique, un compte personnel récent doit d'abord faire un **test fermé
+avec au moins 12 testeurs pendant 14 jours** ; on verra ça plus tard.
+
+Pages web exigées par Google (hébergées avec la page de connexion) :
+
+- Confidentialité : <https://yankamkevin.github.io/xperience-music-connexion/confidentialite.html>
+- Suppression de compte : <https://yankamkevin.github.io/xperience-music-connexion/suppression-compte.html>
+
+## 1. La clé et le fichier de l'appli
+
+1. Créer la clé une fois, voir [`release.md`](release.md).
+2. Construire le fichier pour Google : `./gradlew :androidApp:bundleRelease`. Il sort dans
+   `androidApp/build/outputs/bundle/release/androidApp-release.aab`.
+3. À chaque nouvelle version : augmenter `xm.versionCode` de 1 (et `xm.versionName`) dans
+   `gradle.properties`, sinon Google refuse le fichier.
+
+## 2. Créer l'appli dans la Play Console
+
+<https://play.google.com/console> › **Créer une application** :
+
+| Champ | Réponse |
+| --- | --- |
+| Nom de l'application | Xperience Music |
+| Langue par défaut | Français (France) – fr-FR |
+| Application ou jeu | Application |
+| Gratuite ou payante | Gratuite |
+| Déclarations | cocher les deux |
+
+## 3. « Configurer votre application » (tableau de bord)
+
+**Politique de confidentialité** : l'adresse de confidentialité ci-dessus.
+
+**Accès à l'application** : « Tout ou partie de la fonctionnalité est restreinte ». Explication :
+« Application privée d'un groupe de musique, accessible uniquement sur invitation. La connexion se fait par
+un code envoyé par e-mail. » Pour le test interne, Google n'examine pas l'appli ; pour un test fermé ou une
+publication publique, il faudra donner à Google un moyen d'entrer (à préparer à ce moment-là).
+
+**Annonces** : Non, l'application ne contient pas d'annonces.
+
+**Classification du contenu** : catégorie « Toutes les autres catégories d'applications ». Violence,
+sexualité, langage grossier, substances, jeux d'argent : Non partout. « Les utilisateurs peuvent-ils
+interagir ou échanger du contenu ? » : Oui (les membres voient le profil des autres et envoient leurs
+enregistrements de voix au responsable). Partage de la position : Non. Achats numériques : Non.
+
+**Public cible** : 18 ans et plus. Si des membres du groupe ont moins de 18 ans, cocher aussi 13-15 et
+16-17 ans (jamais moins de 13 ans) : Google pose alors quelques questions de plus.
+
+**Application d'actualités** : Non. **Applications gouvernementales, santé, finance, VPN** : Non.
+
+**Sécurité des données** :
+
+| Question | Réponse |
+| --- | --- |
+| Collecte ou partage de données | Oui |
+| Données chiffrées en transit | Oui |
+| Moyen de demander la suppression | Oui : dans l'appli, et l'adresse « Suppression de compte » ci-dessus |
+| Partage avec des tiers | Non (Supabase et Brevo sont des prestataires, ça ne compte pas comme un partage) |
+
+Données collectées, toutes pour « Fonctionnement de l'application » et « Gestion du compte », jamais pour de
+la publicité ni des statistiques, aucune traitée de façon éphémère :
+
+| Catégorie | Type | Obligatoire ? |
+| --- | --- | --- |
+| Informations personnelles | Adresse e-mail | Oui |
+| Informations personnelles | Nom | Oui |
+| Informations personnelles | Identifiants utilisateur | Oui |
+| Photos et vidéos | Photos (la photo de profil) | Non, facultatif |
+| Fichiers audio | Enregistrements vocaux ou sonores | Non, facultatif |
+| Activité dans l'application | Autres actions (planning, progression) | Oui |
+
+**Service au premier plan** (déclaration des autorisations) : l'appli garde la musique en lecture écran
+éteint. Type « Lecture multimédia ». Description : « Lecture des enregistrements de répétition quand
+l'écran est éteint ou que l'utilisateur change d'application, avec les commandes dans la notification. »
+Google demande un lien vers une courte vidéo qui le montre (lancer un chant, verrouiller l'écran, la
+musique continue, les commandes sont sur l'écran verrouillé) : une vidéo YouTube « non répertoriée »
+suffit.
+
+## 4. La fiche du Play Store
+
+| Champ | Texte |
+| --- | --- |
+| Nom (30 caractères max) | Xperience Music |
+| Description courte (80 max) | Setlists, chants et planning de ton groupe de louange, même sans réseau. |
+| Catégorie | Musique et audio |
+| Adresse e-mail | l'adresse de contact publique du groupe |
+
+Description complète :
+
+```
+Xperience Music est l'application de ton groupe de louange. Tout ce qu'il faut pour préparer la semaine,
+au même endroit, même à l'église sans réseau.
+
+LA SEMAINE
+• La setlist du dimanche dès qu'elle est publiée, avec une notification
+• Les chants dans l'ordre, la tonalité, les enregistrements et les pistes par voix
+• Les semaines passées en un glissement
+
+LES CHANTS
+• Paroles et accords, transposables, en Do Ré Mi ou en chiffres (Nashville)
+• Mode scène plein écran : taille du texte, défilement automatique, chant suivant d'un glissement
+• Écoute hors connexion des chants téléchargés
+
+LE PLANNING
+• Réponds « Je sers » ou « Pas dispo » pour chaque date du mois
+• Rappels la veille de la répétition et la veille du service
+
+PROGRESSER
+• Un parcours Débutant, Confirmé, Pro pour chaque instrument
+• Exercices de justesse au micro, analysés sur le téléphone
+• Envoie ta voix sur un chant et reçois le retour du responsable
+
+Application privée : on y entre sur invitation du responsable du groupe, avec un code reçu par e-mail.
+Sans publicité.
+```
+
+Graphiques : icône 512 × 512, image de présentation 1024 × 500, au moins 2 captures d'écran de téléphone
+(fichiers dans `docs/play-store/`).
+
+## 5. Le test interne
+
+1. **Tester › Tests internes › Créer une release**. Accepter « Signature d'application par Google Play ».
+2. Glisser le fichier `.aab`. Nom de la release : le numéro de version. Notes : ce qui change, en français.
+3. Onglet **Testeurs** : créer une liste avec l'adresse Gmail (celle du Play Store) de chaque membre.
+4. **Enregistrer**, **Vérifier la release**, **Lancer le déploiement**.
+5. Copier le **lien d'inscription** des testeurs et l'envoyer au groupe : chacun l'ouvre sur son téléphone,
+   accepte, puis installe depuis le Play Store.
+
+Ceux qui ont l'ancienne version (APK envoyé à la main) doivent la désinstaller une fois avant : la
+signature change (voir [`release.md`](release.md)). Rien n'est perdu côté serveur ; il faut se
+reconnecter avec un code.
