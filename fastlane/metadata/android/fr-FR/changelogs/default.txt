@@ -1,0 +1,4 @@
+Nouvelle version de Xperience Music.
+• La setlist de la semaine, les chants, le planning et les exercices.
+• Notification quand une setlist est publiée.
+• Suppression du compte depuis « Mon compte ».

@@ -16,3 +16,9 @@ supabase/.temp/
 # Release signing key: never in the repository (see docs/release.md)
 *.jks
 *.keystore
+
+# Google Play (fastlane): generated reports and Ruby gems, never versioned
+fastlane/report.xml
+fastlane/README.md
+.bundle/
+vendor/bundle/

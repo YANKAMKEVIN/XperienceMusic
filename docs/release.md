@@ -15,30 +15,25 @@ Un seul endroit : `gradle.properties`.
 - `xm.versionCode` : un entier qui **augmente de 1 à chaque version partagée**. Android et Google Play
   refusent une mise à jour dont le code n'est pas plus grand que celui installé.
 
-## Créer la clé du groupe (une seule fois)
+## La clé (commune à toutes les applis de Kevin)
 
-C'est Kevin qui le fait, sur son Mac : personne d'autre ne doit connaître les mots de passe.
+Pas de clé propre à XperienceMusic : on signe avec la clé commune de Kevin,
+`~/.kevin-android/kevin-apps.keystore` (alias `kevin`, un seul mot de passe dans
+`~/.kevin-android/mot-de-passe`), créée par `mobile/creer-cle.sh` dans le dépôt kevlegende. Le même script
+la pose dans les secrets GitHub du dépôt : `bash mobile/creer-cle.sh XperienceMusic`.
 
-```bash
-keytool -genkeypair -v -keystore ~/xperience-music-release.jks \
-  -alias xperiencemusic -keyalg RSA -keysize 4096 -validity 10000
+Pour signer sur le Mac, quatre lignes dans `local.properties` (jamais versionné) :
+
+```properties
+release.storeFile=/Users/<toi>/.kevin-android/kevin-apps.keystore
+release.storePassword=…
+release.keyAlias=kevin
+release.keyPassword=…
 ```
 
-`keytool` demande un mot de passe et quelques renseignements (nom, ville, pays). Ensuite :
-
-1. **Sauvegarder** le fichier `.jks` et son mot de passe hors du Mac (gestionnaire de mots de passe,
-   clé USB). Une clé perdue ne se refait pas : sans elle, plus aucune mise à jour possible hors Play.
-2. Ajouter quatre lignes à `local.properties` (jamais versionné) :
-
-   ```properties
-   release.storeFile=/Users/<toi>/xperience-music-release.jks
-   release.storePassword=…
-   release.keyAlias=xperiencemusic
-   release.keyPassword=…
-   ```
-
-   Le chemin peut être absolu, ou relatif à la racine du dépôt. En CI, les mêmes valeurs se lisent dans
-   `XM_RELEASE_STORE_FILE`, `XM_RELEASE_STORE_PASSWORD`, `XM_RELEASE_KEY_ALIAS`, `XM_RELEASE_KEY_PASSWORD`.
+En CI, les mêmes valeurs se lisent dans `XM_RELEASE_STORE_FILE`, `XM_RELEASE_STORE_PASSWORD`,
+`XM_RELEASE_KEY_ALIAS`, `XM_RELEASE_KEY_PASSWORD` (le workflow « Google Play » les remplit à partir des
+secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`).
 
 Les fichiers `*.jks` et `*.keystore` sont ignorés par git, au cas où la clé serait posée dans le dépôt.
 
@@ -61,9 +56,10 @@ reconnecter avec un code.
 
 ## Google Play (test interne)
 
-Avec un compte Google Play Developer : créer l'app (`com.xperiencemusic.app`), envoyer l'AAB dans
-« Tests internes », inviter les adresses e-mail du groupe. Play signe ensuite lui-même les mises à jour
-(Play App Signing) ; la clé ci-dessus devient la clé d'envoi.
+Automatique à chaque fusion dans `main` (workflow « Google Play »), voir [`google-play.md`](google-play.md).
+Le `versionCode` y est fixé par le run (100 + numéro du run) ; celui de `gradle.properties` ne sert
+qu'aux builds faits à la main. Play signe ensuite lui-même les mises à jour (Play App Signing) ; la clé
+commune devient la clé d'envoi.
 
 ## iPhone
 

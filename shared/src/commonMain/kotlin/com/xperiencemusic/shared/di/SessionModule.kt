@@ -2,6 +2,7 @@ package com.xperiencemusic.shared.di
 
 import com.xperiencemusic.shared.domain.usecase.ChangeAvatarUseCase
 import com.xperiencemusic.shared.domain.usecase.CompleteOnboardingUseCase
+import com.xperiencemusic.shared.domain.usecase.DeleteAccountUseCase
 import com.xperiencemusic.shared.domain.usecase.LoadAvatarPhotoUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveCurrentMemberUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveRemoteLoadFailureUseCase
@@ -31,6 +32,7 @@ val sessionModule = module {
     factoryOf(::VerifySignInCodeUseCase)
     factoryOf(::RetrySessionUseCase)
     factoryOf(::SignOutUseCase)
+    factoryOf(::DeleteAccountUseCase)
     factoryOf(::ObserveRemoteLoadFailureUseCase)
     factoryOf(::RetryRemoteLoadsUseCase)
     factoryOf(::CompleteOnboardingUseCase)

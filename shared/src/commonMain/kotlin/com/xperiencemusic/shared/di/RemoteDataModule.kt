@@ -13,6 +13,7 @@ import com.xperiencemusic.shared.data.repository.SupabaseLearningRemote
 import com.xperiencemusic.shared.data.repository.SupabaseMembersRepository
 import com.xperiencemusic.shared.data.repository.SupabaseObjectiveRecordingRepository
 import com.xperiencemusic.shared.data.repository.SupabasePlanningRepository
+import com.xperiencemusic.shared.data.repository.SupabaseAccountDeletion
 import com.xperiencemusic.shared.data.repository.SupabaseSessionRepository
 import com.xperiencemusic.shared.data.repository.SupabaseSetlistRepository
 import com.xperiencemusic.shared.data.repository.SupabaseSongRepository
@@ -28,6 +29,7 @@ import com.xperiencemusic.shared.domain.repository.GrowthRepository
 import com.xperiencemusic.shared.domain.repository.MembersRepository
 import com.xperiencemusic.shared.domain.repository.ObjectiveRecordingRepository
 import com.xperiencemusic.shared.domain.repository.PlanningRepository
+import com.xperiencemusic.shared.domain.repository.AccountDeletion
 import com.xperiencemusic.shared.domain.repository.SessionRepository
 import com.xperiencemusic.shared.domain.repository.SetlistRepository
 import com.xperiencemusic.shared.domain.repository.SongRepository
@@ -40,6 +42,7 @@ val remoteDataModule = module {
     single { AppEnvironment(isDemo = false, demoCode = null) }
     single { createXperienceSupabaseClient() }
     single<SessionRepository> { SupabaseSessionRepository(get(), get(), get(AppScopes.Background)) }
+    single<AccountDeletion> { SupabaseAccountDeletion(get()) }
     single { SupabaseSongRepository(get(), get()) }.resetAtSignOut() bind SongRepository::class
     single { SupabaseSetlistRepository(get(), get()) }.resetAtSignOut() bind SetlistRepository::class
     single { SupabaseExerciseRepository(get(), SingerExercises.all, get()) }.resetAtSignOut() bind ExerciseRepository::class

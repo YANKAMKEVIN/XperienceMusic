@@ -25,12 +25,15 @@ data class AccountUiState(
     val canManageMembers: Boolean = false,
     /** A new avatar is being sent. */
     val isSaving: Boolean = false,
+    /** "Supprimer ton compte ?" is on screen. */
+    val isConfirmingDeletion: Boolean = false,
+    val isDeleting: Boolean = false,
     val error: AccountError? = null,
 ) {
     val hasAvatar: Boolean get() = me.avatar != null
 }
 
-enum class AccountError { SAVE_FAILED, PHOTO_UNREADABLE }
+enum class AccountError { SAVE_FAILED, PHOTO_UNREADABLE, DELETE_FAILED, DELETE_OFFLINE, LAST_SUPER_ADMIN }
 
 sealed interface AccountEvent {
     data class PresetChosen(val preset: AvatarPreset) : AccountEvent
@@ -42,6 +45,9 @@ sealed interface AccountEvent {
     }
 
     data object RemoveAvatarClicked : AccountEvent
+    data object DeleteAccountClicked : AccountEvent
+    data object DeleteAccountDismissed : AccountEvent
+    data object DeleteAccountConfirmed : AccountEvent
     data object ErrorShown : AccountEvent
 }
 

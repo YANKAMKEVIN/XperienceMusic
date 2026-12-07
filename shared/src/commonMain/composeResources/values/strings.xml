@@ -455,6 +455,15 @@
     <string name="account_members">Membres du groupe</string>
     <string name="account_role_line">%1$s · %2$s</string>
     <string name="account_help">Aide</string>
+    <string name="account_delete">Supprimer mon compte</string>
+    <string name="account_delete_running">Suppression du compte…</string>
+    <string name="account_delete_title">Supprimer ton compte ?</string>
+    <string name="account_delete_text">Ton profil, tes réponses au planning, ta progression, tes enregistrements de voix et ta photo seront effacés pour de bon. Tu ne pourras plus te connecter : pour revenir, il faudra une nouvelle invitation. Les chants et setlists du groupe restent.</string>
+    <string name="account_delete_confirm">Supprimer définitivement</string>
+    <string name="account_delete_cancel">Annuler</string>
+    <string name="account_delete_error">Ton compte n’a pas pu être supprimé. Réessaie dans un moment.</string>
+    <string name="account_delete_offline">Pas de connexion : ton compte n’a pas été supprimé. Réessaie une fois en ligne.</string>
+    <string name="account_delete_last_admin">Tu es le seul super admin : nomme quelqu’un d’autre super admin dans « Membres » avant de supprimer ton compte.</string>
     <!-- Help ("Aide"): the pages themselves come from docs/aide, see :shared:generateHelpPages -->
     <string name="help_title">Aide</string>
     <string name="help_tab_leaders">Responsables</string>
