@@ -120,6 +120,7 @@ class InMemorySessionRepository(
         private const val FILE = "$DIRECTORY/session.json"
 
         const val DEMO_CODE = "123456"
-        private const val LOCAL_MEMBER_ID = "local-member"
+        /** The person trying the demo; the sample progress is theirs. */
+        const val LOCAL_MEMBER_ID = "local-member"
     }
 }

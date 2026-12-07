@@ -10,9 +10,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
-class InMemoryExerciseRepository(private val exercises: List<Exercise>) : ExerciseRepository {
+/** [statuses] and [practiceDays] start from the demo's sample progress, keyed by member id. */
+class InMemoryExerciseRepository(
+    private val exercises: List<Exercise>,
+    statuses: Map<String, Map<String, ExerciseStatus>> = emptyMap(),
+    practiceDays: Map<String, Set<LocalDate>> = emptyMap(),
+) : ExerciseRepository {
     /** memberId -> (exerciseId -> status) */
-    private val statuses = MutableStateFlow<Map<String, Map<String, ExerciseStatus>>>(emptyMap())
+    private val statuses = MutableStateFlow(statuses)
 
     override fun observeSingerExercises(): Flow<List<Exercise>> = flowOf(exercises)
 
@@ -25,7 +30,7 @@ class InMemoryExerciseRepository(private val exercises: List<Exercise>) : Exerci
         }
     }
 
-    private val practiceDays = MutableStateFlow<Map<String, Set<LocalDate>>>(emptyMap())
+    private val practiceDays = MutableStateFlow(practiceDays)
 
     override fun observePracticeDays(memberId: String): Flow<Set<LocalDate>> =
         practiceDays.map { it[memberId].orEmpty() }

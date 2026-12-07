@@ -17,7 +17,7 @@ internal object SampleSetlist {
                 id = "setlist-${next.rehearsalDate}",
                 rehearsalDate = next.rehearsalDate,
                 serviceDate = next.serviceDate,
-                songIds = listOf("holy-holy-holy", "a-toi-la-gloire"),
+                songIds = listOf("blessed-assurance", "come-thou-fount", "a-toi-la-gloire"),
                 message = null,
                 publishedBy = "Responsable musical",
             ),
@@ -30,7 +30,7 @@ internal object SampleSetlist {
             id = "setlist-${week.rehearsalDate}",
             rehearsalDate = week.rehearsalDate,
             serviceDate = week.serviceDate,
-            songIds = listOf("a-toi-la-gloire", "holy-holy-holy", "amazing-grace"),
+            songIds = listOf("a-toi-la-gloire", "it-is-well", "holy-holy-holy", "amazing-grace"),
             message = "On reprend « À toi la gloire » avec la version acoustique en intro.",
             publishedBy = "Responsable musical",
         )

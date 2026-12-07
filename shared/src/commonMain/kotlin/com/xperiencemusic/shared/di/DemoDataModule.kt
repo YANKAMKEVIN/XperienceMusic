@@ -17,6 +17,7 @@ import com.xperiencemusic.shared.data.repository.InMemorySongRepository
 import com.xperiencemusic.shared.data.repository.InMemoryVoiceSubmissionRepository
 import com.xperiencemusic.shared.data.repository.LearningRemote
 import com.xperiencemusic.shared.data.seed.SampleGrowth
+import com.xperiencemusic.shared.data.seed.SampleProgress
 import com.xperiencemusic.shared.data.seed.SamplePlanning
 import com.xperiencemusic.shared.data.seed.SampleSetlist
 import com.xperiencemusic.shared.data.seed.SampleSongs
@@ -48,7 +49,13 @@ val demoDataModule = module {
     single<AccountDeletion> { InMemoryAccountDeletion(get()) }
     single<SongRepository> { InMemorySongRepository(SampleSongs.all(get<DateProvider>().today())) }
     single<SetlistRepository> { InMemorySetlistRepository(SampleSetlist.around(get<DateProvider>().today())) }
-    single<ExerciseRepository> { InMemoryExerciseRepository(SingerExercises.all) }
+    single<ExerciseRepository> {
+        InMemoryExerciseRepository(
+            SingerExercises.all,
+            SampleProgress.statuses,
+            SampleProgress.practiceDays(get<DateProvider>().today()),
+        )
+    }
     single<MembersRepository> { InMemoryMembersRepository(get()) }
     single<VoiceSubmissionRepository> {
         InMemoryVoiceSubmissionRepository(get(), get(), get(), SampleSubmissions.around(get<DateProvider>().today()))
@@ -59,7 +66,9 @@ val demoDataModule = module {
     }
     single<GrowthRepository> {
         val today = get<DateProvider>().today()
-        InMemoryGrowthRepository(get(), get(), get(), SampleGrowth.requests(today), SampleGrowth.checks(today))
+        InMemoryGrowthRepository(
+            get(), get(), get(), SampleGrowth.requests(today), SampleGrowth.checks(today) + SampleProgress.checks(today),
+        )
     }
     single { InMemoryObjectiveRecordingRepository(get()) }.resetAtSignOut() bind ObjectiveRecordingRepository::class
     single { InMemoryAudioStorage() } bind AudioStorage::class
