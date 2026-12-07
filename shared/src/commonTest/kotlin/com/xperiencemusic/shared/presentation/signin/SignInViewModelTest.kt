@@ -1,9 +1,11 @@
 package com.xperiencemusic.shared.presentation.signin
 
 import com.xperiencemusic.shared.domain.model.AppEnvironment
+import com.xperiencemusic.shared.domain.model.ReviewerAccount
 import com.xperiencemusic.shared.domain.model.SessionState
 import com.xperiencemusic.shared.domain.usecase.RequestSignInCodeUseCase
 import com.xperiencemusic.shared.domain.usecase.SignInLinkInbox
+import com.xperiencemusic.shared.domain.usecase.SignInWithPasswordUseCase
 import com.xperiencemusic.shared.domain.usecase.VerifySignInCodeUseCase
 import com.xperiencemusic.shared.fakes.FakeSessionRepository
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ class SignInViewModelTest {
         viewModel = SignInViewModel(
             RequestSignInCodeUseCase(sessions),
             VerifySignInCodeUseCase(sessions),
+            SignInWithPasswordUseCase(sessions),
             AppEnvironment(isDemo = true, demoCode = "123456"),
             links,
         )
@@ -116,5 +119,42 @@ class SignInViewModelTest {
         viewModel.onEvent(SignInEvent.ChangeEmailClicked)
         assertEquals(SignInStep.EMAIL, viewModel.state.value.step)
         assertEquals("123456", viewModel.state.value.demoCode)
+    }
+
+    @Test
+    fun `le compte des stores demande un mot de passe au lieu d'envoyer un code`() = runTest {
+        viewModel.onEvent(SignInEvent.EmailChanged("  Revue-Stores@XperienceMusic.app "))
+        viewModel.onEvent(SignInEvent.SubmitClicked)
+        assertEquals(SignInStep.PASSWORD, viewModel.state.value.step)
+        assertEquals(ReviewerAccount.EMAIL, viewModel.state.value.email)
+        assertEquals(emptyList(), sessions.requestedCodes, "no e-mail is sent to the reviewers' account")
+
+        assertFalse(viewModel.state.value.canSubmit, "an empty password cannot be sent")
+        viewModel.onEvent(SignInEvent.PasswordChanged("bon-mot-de-passe"))
+        viewModel.onEvent(SignInEvent.SubmitClicked)
+        assertEquals(SessionState.NeedsProfile(ReviewerAccount.EMAIL), sessions.state.value)
+    }
+
+    @Test
+    fun `un mauvais mot de passe est effacé et signalé`() = runTest {
+        viewModel.onEvent(SignInEvent.EmailChanged(ReviewerAccount.EMAIL))
+        viewModel.onEvent(SignInEvent.SubmitClicked)
+        viewModel.onEvent(SignInEvent.PasswordChanged("faux"))
+        viewModel.onEvent(SignInEvent.SubmitClicked)
+        assertEquals(SignInError.INVALID_PASSWORD, viewModel.state.value.error)
+        assertEquals("", viewModel.state.value.password)
+        assertEquals(SessionState.SignedOut, sessions.state.value)
+        viewModel.onEvent(SignInEvent.PasswordChanged("b"))
+        assertNull(viewModel.state.value.error)
+    }
+
+    @Test
+    fun `revenir à l'e-mail oublie le mot de passe`() = runTest {
+        viewModel.onEvent(SignInEvent.EmailChanged(ReviewerAccount.EMAIL))
+        viewModel.onEvent(SignInEvent.SubmitClicked)
+        viewModel.onEvent(SignInEvent.PasswordChanged("bon-mot-de-passe"))
+        viewModel.onEvent(SignInEvent.ChangeEmailClicked)
+        assertEquals(SignInStep.EMAIL, viewModel.state.value.step)
+        assertEquals("", viewModel.state.value.password)
     }
 }

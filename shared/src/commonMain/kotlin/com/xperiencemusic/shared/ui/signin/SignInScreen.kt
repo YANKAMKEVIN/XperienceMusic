@@ -52,11 +52,15 @@ import com.xperiencemusic.shared.resources.signin_error_email
 import com.xperiencemusic.shared.resources.signin_error_empty
 import com.xperiencemusic.shared.resources.signin_error_network
 import com.xperiencemusic.shared.resources.signin_error_not_sent
+import com.xperiencemusic.shared.resources.signin_error_password
 import com.xperiencemusic.shared.resources.signin_error_too_many
 import com.xperiencemusic.shared.resources.signin_resend
 import com.xperiencemusic.shared.resources.signin_resend_in
+import com.xperiencemusic.shared.resources.signin_password_label
+import com.xperiencemusic.shared.resources.signin_password_subtitle
 import com.xperiencemusic.shared.resources.signin_send_code
 import com.xperiencemusic.shared.resources.signin_title
+import com.xperiencemusic.shared.resources.signin_verify
 import com.xperiencemusic.shared.ui.brand.BrandBackground
 import com.xperiencemusic.shared.ui.brand.BrandHeader
 import com.xperiencemusic.shared.ui.brand.BrandWordmark
@@ -96,6 +100,7 @@ fun SignInScreenContent(state: SignInUiState, onEvent: (SignInEvent) -> Unit) {
             when (state.step) {
                 SignInStep.EMAIL -> EmailStep(state, onEvent, onSend = submit)
                 SignInStep.CODE -> CodeStep(state, onEvent)
+                SignInStep.PASSWORD -> PasswordStep(state, onEvent, onSend = submit)
             }
             state.demoCode?.let {
                 Text(
@@ -104,7 +109,11 @@ fun SignInScreenContent(state: SignInUiState, onEvent: (SignInEvent) -> Unit) {
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-            if (state.step == SignInStep.CODE) CodeActions(state, onEvent)
+            when (state.step) {
+                SignInStep.CODE -> CodeActions(state, onEvent)
+                SignInStep.PASSWORD -> ChangeEmailButton(onEvent)
+                SignInStep.EMAIL -> Unit
+            }
         }
     }
 }
@@ -169,6 +178,34 @@ private fun CodeStep(state: SignInUiState, onEvent: (SignInEvent) -> Unit) {
     }
 }
 
+/** The store reviewers' account: its password instead of a code. Emits into the screen's column. */
+@Composable
+private fun PasswordStep(state: SignInUiState, onEvent: (SignInEvent) -> Unit, onSend: () -> Unit) {
+    Text(
+        stringResource(Res.string.signin_password_subtitle, state.email),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    EmailFieldPill(
+        state.password,
+        onValueChange = { onEvent(SignInEvent.PasswordChanged(it)) },
+        placeholder = stringResource(Res.string.signin_password_label),
+        sendLabel = stringResource(Res.string.signin_verify),
+        isError = state.error == SignInError.INVALID_PASSWORD,
+        canSend = state.canSubmit,
+        isSending = state.isSubmitting,
+        onSend = onSend,
+        isPassword = true,
+    )
+    SignInErrorText(state.error)
+}
+
+@Composable
+private fun ChangeEmailButton(onEvent: (SignInEvent) -> Unit) {
+    TextButton(onClick = { onEvent(SignInEvent.ChangeEmailClicked) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(Res.string.signin_change_email), softWrap = false, maxLines = 1)
+    }
+}
+
 /** Resend the code, or go back to the e-mail. */
 @Composable
 private fun CodeActions(state: SignInUiState, onEvent: (SignInEvent) -> Unit) {
@@ -205,6 +242,7 @@ private fun SignInErrorText(error: SignInError?) {
                 SignInError.EMPTY_EMAIL -> Res.string.signin_error_empty
                 SignInError.INVALID_EMAIL -> Res.string.signin_error_email
                 SignInError.INVALID_CODE -> Res.string.signin_error_code
+                SignInError.INVALID_PASSWORD -> Res.string.signin_error_password
                 SignInError.CODE_NOT_SENT -> Res.string.signin_error_not_sent
                 SignInError.TOO_MANY_ATTEMPTS -> Res.string.signin_error_too_many
                 SignInError.NETWORK -> Res.string.signin_error_network
@@ -223,6 +261,17 @@ private fun SignInErrorText(error: SignInError?) {
 @Composable
 private fun SignInScreenEmailPreview() {
     AppTheme { SignInScreenContent(SignInUiState(email = "grace@", error = SignInError.INVALID_EMAIL), onEvent = {}) }
+}
+
+@Preview
+@Composable
+private fun SignInScreenPasswordPreview() {
+    AppTheme {
+        SignInScreenContent(
+            SignInUiState(step = SignInStep.PASSWORD, email = "revue-stores@xperiencemusic.app", password = "secret"),
+            onEvent = {},
+        )
+    }
 }
 
 @Preview

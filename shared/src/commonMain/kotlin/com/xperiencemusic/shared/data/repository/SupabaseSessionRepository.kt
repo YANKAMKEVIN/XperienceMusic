@@ -18,6 +18,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.auth.user.UserInfo
@@ -99,6 +100,17 @@ class SupabaseSessionRepository(
             client.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = email, token = code)
         } catch (e: AuthRestException) {
             throw DomainException(DomainError.INVALID_CODE)
+        }
+    }
+
+    override suspend fun signInWithPassword(email: String, password: String) {
+        try {
+            client.auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        } catch (e: AuthRestException) {
+            throw DomainException(DomainError.INVALID_CREDENTIALS)
         }
     }
 

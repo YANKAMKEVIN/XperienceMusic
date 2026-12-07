@@ -4,6 +4,8 @@ data class SignInUiState(
     val step: SignInStep = SignInStep.EMAIL,
     val email: String = "",
     val code: String = "",
+    /** Only asked of the store reviewers' account, see [com.xperiencemusic.shared.domain.model.ReviewerAccount]. */
+    val password: String = "",
     val isSubmitting: Boolean = false,
     val error: SignInError? = null,
     /** Shown in demo mode, where no email is sent. */
@@ -17,6 +19,7 @@ data class SignInUiState(
         get() = !isSubmitting && when (step) {
             SignInStep.EMAIL -> email.isNotBlank()
             SignInStep.CODE -> code.length == CODE_LENGTH
+            SignInStep.PASSWORD -> password.isNotEmpty()
         }
 
     val canResend: Boolean
@@ -28,13 +31,14 @@ data class SignInUiState(
     }
 }
 
-enum class SignInStep { EMAIL, CODE }
+enum class SignInStep { EMAIL, CODE, PASSWORD }
 
-enum class SignInError { EMPTY_EMAIL, INVALID_EMAIL, INVALID_CODE, CODE_NOT_SENT, TOO_MANY_ATTEMPTS, NETWORK, UNKNOWN }
+enum class SignInError { EMPTY_EMAIL, INVALID_EMAIL, INVALID_CODE, INVALID_PASSWORD, CODE_NOT_SENT, TOO_MANY_ATTEMPTS, NETWORK, UNKNOWN }
 
 sealed interface SignInEvent {
     data class EmailChanged(val email: String) : SignInEvent
     data class CodeChanged(val code: String) : SignInEvent
+    data class PasswordChanged(val password: String) : SignInEvent
     data object SubmitClicked : SignInEvent
     data object ChangeEmailClicked : SignInEvent
     data object ResendCodeClicked : SignInEvent

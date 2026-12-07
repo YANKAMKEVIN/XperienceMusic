@@ -31,14 +31,20 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import com.xperiencemusic.shared.ui.theme.AppTypography
 import com.xperiencemusic.shared.ui.theme.BrandColors
 import com.xperiencemusic.shared.ui.theme.Sizes
 import com.xperiencemusic.shared.ui.theme.Spacing
 
 private val emailKeyboard = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Send)
+private val passwordKeyboard = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Send)
 
-/** A pill with the send button inside it, like a message box: type, tap the arrow. */
+/**
+ * A pill with the send button inside it, like a message box: type, tap the arrow.
+ * [isPassword] hides the text, for the store reviewers' account only.
+ */
 @Composable
 fun EmailFieldPill(
     value: String,
@@ -50,6 +56,7 @@ fun EmailFieldPill(
     isSending: Boolean,
     onSend: () -> Unit,
     modifier: Modifier = Modifier,
+    isPassword: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val isFocused by interaction.collectIsFocusedAsState()
@@ -61,7 +68,8 @@ fun EmailFieldPill(
         enabled = !isSending,
         singleLine = true,
         interactionSource = interaction,
-        keyboardOptions = emailKeyboard,
+        keyboardOptions = if (isPassword) passwordKeyboard else emailKeyboard,
+        visualTransformation = if (isPassword) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardActions = KeyboardActions(onSend = { onSend() }),
         textStyle = AppTypography.fieldInput.copy(color = if (isSending) colors.onSurfaceVariant else colors.onSurface),
         cursorBrush = BrandColors.gradient,

@@ -18,6 +18,9 @@ interface SessionRepository {
     /** Throws when the code is wrong or expired. */
     suspend fun verifyCode(email: String, code: String)
 
+    /** Only the store reviewers' account has a password. Throws when it is wrong. */
+    suspend fun signInWithPassword(email: String, password: String)
+
     suspend fun saveProfile(profile: MemberProfile): Member
 
     /** Null removes it: the member's initials are shown again. */

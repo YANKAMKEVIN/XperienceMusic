@@ -68,6 +68,9 @@
     <string name="signin_code_resent">Nouveau code envoyé. Il remplace le précédent.</string>
     <string name="signin_error_email">Cette adresse e-mail ne semble pas valide.</string>
     <string name="signin_error_code">Code incorrect ou expiré.</string>
+    <string name="signin_password_subtitle">Compte de vérification des stores (%1$s) : entre son mot de passe.</string>
+    <string name="signin_password_label">Mot de passe</string>
+    <string name="signin_error_password">Mot de passe incorrect.</string>
     <string name="signin_error_not_sent">Le serveur n’a pas réussi à envoyer l’e-mail. Réessaie dans un instant ; si ça continue, préviens le responsable de l’app.</string>
     <string name="signin_error_too_many">Trop de demandes de code. Attends quelques minutes avant de réessayer.</string>
     <string name="signin_error_network">Connexion au serveur impossible. Vérifie ta connexion internet.</string>

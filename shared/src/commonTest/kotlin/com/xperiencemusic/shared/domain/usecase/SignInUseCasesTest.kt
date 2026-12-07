@@ -3,6 +3,7 @@ package com.xperiencemusic.shared.domain.usecase
 import com.xperiencemusic.shared.domain.model.DomainError
 import com.xperiencemusic.shared.domain.model.DomainException
 import com.xperiencemusic.shared.domain.model.DomainResult
+import com.xperiencemusic.shared.domain.model.ReviewerAccount
 import com.xperiencemusic.shared.domain.model.SessionState
 import com.xperiencemusic.shared.fakes.FakeSessionRepository
 import kotlinx.coroutines.test.runTest
@@ -47,5 +48,21 @@ class SignInUseCasesTest {
     @Test
     fun `un mauvais code est signalé`() = runTest {
         assertEquals(DomainResult.Failure(DomainError.INVALID_CODE), VerifySignInCodeUseCase(sessions)("g@b.fr", "000000"))
+    }
+
+    @Test
+    fun `seul le compte des stores peut se connecter par mot de passe`() = runTest {
+        val signIn = SignInWithPasswordUseCase(sessions)
+        assertEquals(DomainResult.Failure(DomainError.INVALID_INPUT), signIn("grace@band.fr", "bon-mot-de-passe"))
+        assertEquals(SessionState.SignedOut, sessions.state.value)
+        assertEquals(DomainResult.Success(Unit), signIn(" ${ReviewerAccount.EMAIL.uppercase()} ", "bon-mot-de-passe"))
+        assertEquals(SessionState.NeedsProfile(ReviewerAccount.EMAIL), sessions.state.value)
+    }
+
+    @Test
+    fun `un mot de passe vide ou faux est refusé`() = runTest {
+        val signIn = SignInWithPasswordUseCase(sessions)
+        assertEquals(DomainResult.Failure(DomainError.INVALID_CREDENTIALS), signIn(ReviewerAccount.EMAIL, ""))
+        assertEquals(DomainResult.Failure(DomainError.INVALID_CREDENTIALS), signIn(ReviewerAccount.EMAIL, "faux"))
     }
 }
