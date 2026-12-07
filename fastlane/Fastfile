@@ -83,8 +83,17 @@ platform :android do
 
   desc "Fiche du Store seule (textes + images), sans nouvelle version"
   lane :fiche do
+    next UI.important("Appli pas encore créée sur Google Play : fiche non envoyée.") unless appli_existe?
+
+    # supply rattache toujours la fiche à une version d'une piste (même sans notes de version) :
+    # on lui donne la plus récente de la piste interne.
+    version = google_play_track_version_codes(track: "internal", json_key_data: cle_play).map(&:to_i).max
+    UI.user_error!("Aucune version sur la piste interne : envoyez d'abord un AAB (docs/google-play.md).") unless version
+
     upload_to_play_store(
       json_key_data: cle_play,
+      track: "internal",
+      version_code: version,
       metadata_path: METADATA,
       skip_upload_aab: true,
       skip_upload_apk: true,
