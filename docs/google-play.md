@@ -86,7 +86,7 @@ suffit.
 | Nom (30 caractères max) | Xperience Music |
 | Description courte (80 max) | Setlists, chants et planning de ton groupe de louange, même sans réseau. |
 | Catégorie | Musique et audio |
-| Adresse e-mail | l'adresse de contact publique du groupe |
+| Adresse e-mail | kevin-creations-contact@googlegroups.com |
 
 Description complète :
 
