@@ -12,6 +12,9 @@ enum class DomainError {
     RECORDING_LIMIT_REACHED,
     NOT_SIGNED_IN,
     INVALID_CODE,
+
+    /** Wrong password for the store reviewers' account. */
+    INVALID_CREDENTIALS,
     NETWORK,
     FILE_TOO_LARGE,
     ALREADY_INVITED,

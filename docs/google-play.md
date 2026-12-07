@@ -50,10 +50,18 @@ la main (étape 5), en le prenant dans l'artefact du dernier run. Ensuite tout e
 
 **Politique de confidentialité** : l'adresse de confidentialité ci-dessus.
 
-**Accès à l'application** : « Tout ou partie de la fonctionnalité est restreinte ». Explication :
-« Application privée d'un groupe de musique, accessible uniquement sur invitation. La connexion se fait par
-un code envoyé par e-mail. » Pour le test interne, Google n'examine pas l'appli ; pour un test fermé ou une
-publication publique, il faudra donner à Google un moyen d'entrer (à préparer à ce moment-là).
+**Accès à l'application** : « Tout ou partie de la fonctionnalité est restreinte ». Google ne peut pas
+lire nos e-mails pour recevoir un code : un seul compte, `revue-stores@xperiencemusic.app`, se connecte
+donc par mot de passe (l'appli demande le mot de passe au lieu d'envoyer un code quand on tape cette
+adresse). Tous les vrais membres gardent le code. Pour le préparer, une fois :
+
+1. Supabase, Authentication, Users, « Add user », « Create new user » : l'adresse ci-dessus, un long mot
+   de passe que tu inventes, et « Auto Confirm User » coché. Garde le mot de passe dans ton gestionnaire.
+2. Dans l'appli, en super admin, invite `revue-stores@xperiencemusic.app` comme simple membre.
+3. Play Console, « Accès à l'application », « Ajouter des instructions » : nom « Compte de vérification »,
+   l'adresse, le mot de passe, et « Taper l'adresse, toucher la flèche, puis entrer le mot de passe. ».
+
+Le test interne n'est pas examiné par Google ; le test fermé et la publication publique le sont.
 
 **Annonces** : Non, l'application ne contient pas d'annonces.
 

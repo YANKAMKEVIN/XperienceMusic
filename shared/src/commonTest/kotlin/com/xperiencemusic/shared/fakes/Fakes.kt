@@ -47,6 +47,12 @@ class FakeSessionRepository(member: Member? = null) : SessionRepository {
         state.value = SessionState.NeedsProfile(email)
     }
 
+    override suspend fun signInWithPassword(email: String, password: String) {
+        failure?.let { throw it }
+        if (password != "bon-mot-de-passe") throw DomainException(DomainError.INVALID_CREDENTIALS)
+        state.value = SessionState.NeedsProfile(email)
+    }
+
     override suspend fun saveProfile(profile: MemberProfile): Member {
         failure?.let { throw it }
         return Member("me", profile, currentMember()?.role ?: Role.MEMBER, currentMember()?.avatar).also { state.value = SessionState.Ready(it) }

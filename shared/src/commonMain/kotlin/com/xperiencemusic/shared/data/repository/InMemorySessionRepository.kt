@@ -45,6 +45,13 @@ class InMemorySessionRepository(
         persist()
     }
 
+    /** Demo mode: the reviewer's password is the demo code, like everyone else's code. */
+    override suspend fun signInWithPassword(email: String, password: String) {
+        if (password != DEMO_CODE) throw DomainException(DomainError.INVALID_CREDENTIALS)
+        state.value = SessionState.NeedsProfile(email)
+        persist()
+    }
+
     override suspend fun saveProfile(profile: MemberProfile): Member {
         val current = currentMember()
         val member = Member(id = LOCAL_MEMBER_ID, profile = profile, role = current?.role ?: defaultRole, avatar = current?.avatar)

@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.xperiencemusic.shared.domain.model.AppEnvironment
 import com.xperiencemusic.shared.domain.model.DomainError
 import com.xperiencemusic.shared.domain.model.DomainResult
+import com.xperiencemusic.shared.domain.model.ReviewerAccount
 import com.xperiencemusic.shared.domain.usecase.RequestSignInCodeUseCase
 import com.xperiencemusic.shared.domain.usecase.SignInLinkInbox
+import com.xperiencemusic.shared.domain.usecase.SignInWithPasswordUseCase
 import com.xperiencemusic.shared.domain.usecase.VerifySignInCodeUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 class SignInViewModel(
     private val requestCode: RequestSignInCodeUseCase,
     private val verifyCode: VerifySignInCodeUseCase,
+    private val signInWithPassword: SignInWithPasswordUseCase,
     environment: AppEnvironment,
     private val links: SignInLinkInbox,
 ) : ViewModel() {
@@ -62,8 +65,9 @@ class SignInViewModel(
                 // The iPhone number pad has no "Done" key: the last digit signs in.
                 if (!wasComplete && _state.value.code.length == SignInUiState.CODE_LENGTH) submit()
             }
+            is SignInEvent.PasswordChanged -> _state.update { it.copy(password = event.password, error = null) }
             SignInEvent.ChangeEmailClicked -> _state.update {
-                it.copy(step = SignInStep.EMAIL, code = "", error = null, codeResent = false)
+                it.copy(step = SignInStep.EMAIL, code = "", password = "", error = null, codeResent = false)
             }
             SignInEvent.SubmitClicked -> submit()
             SignInEvent.ResendCodeClicked -> resend()
@@ -78,6 +82,11 @@ class SignInViewModel(
             return
         }
         if (!current.canSubmit) return
+        // The store reviewers cannot read our inbox: their account asks for its password instead.
+        if (current.step == SignInStep.EMAIL && ReviewerAccount.matches(current.email)) {
+            _state.update { it.copy(step = SignInStep.PASSWORD, email = ReviewerAccount.EMAIL) }
+            return
+        }
         _state.update { it.copy(isSubmitting = true, error = null) }
         viewModelScope.launch {
             when (current.step) {
@@ -89,6 +98,10 @@ class SignInViewModel(
                     is DomainResult.Failure -> fail(result.error)
                 }
                 SignInStep.CODE -> when (val result = verifyCode(current.email, current.code)) {
+                    is DomainResult.Success -> _state.update { it.copy(isSubmitting = false) }
+                    is DomainResult.Failure -> fail(result.error)
+                }
+                SignInStep.PASSWORD -> when (val result = signInWithPassword(current.email, current.password)) {
                     is DomainResult.Success -> _state.update { it.copy(isSubmitting = false) }
                     is DomainResult.Failure -> fail(result.error)
                 }
@@ -127,6 +140,7 @@ class SignInViewModel(
         val signInError = when (error) {
             DomainError.INVALID_INPUT -> SignInError.INVALID_EMAIL
             DomainError.INVALID_CODE -> SignInError.INVALID_CODE
+            DomainError.INVALID_CREDENTIALS -> SignInError.INVALID_PASSWORD
             DomainError.CODE_NOT_SENT -> SignInError.CODE_NOT_SENT
             DomainError.TOO_MANY_ATTEMPTS -> SignInError.TOO_MANY_ATTEMPTS
             DomainError.UNKNOWN -> SignInError.UNKNOWN
@@ -138,6 +152,7 @@ class SignInViewModel(
                 isSubmitting = false,
                 error = signInError,
                 code = if (signInError == SignInError.INVALID_CODE) "" else it.code,
+                password = if (signInError == SignInError.INVALID_PASSWORD) "" else it.password,
             )
         }
     }
