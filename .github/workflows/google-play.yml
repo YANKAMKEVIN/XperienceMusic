@@ -31,11 +31,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      # Every run gets a bigger code than the last: Google Play refuses a code it has already seen.
-      VERSION_CODE: ${{ 100 + github.run_number }}
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
+      - name: Version code
+        # Every run gets a bigger code than the last: Google Play refuses a code it has already seen.
+        run: echo "VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
