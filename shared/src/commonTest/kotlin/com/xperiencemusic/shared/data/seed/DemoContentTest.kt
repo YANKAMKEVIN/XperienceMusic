@@ -7,6 +7,7 @@ import com.xperiencemusic.shared.domain.model.practiceStreak
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /** The demo is the store's shop window: every screen it fills must look like real use. */
@@ -18,8 +19,9 @@ class DemoContentTest {
     fun `chaque chant de démo a une grille sans accord inconnu`() {
         assertTrue(songs.size >= 6, "a library worth showing")
         songs.forEach { song ->
-            assertEquals(emptyList(), ChordChart.unknownChords(song.chart, song.key), song.title)
-            assertTrue(song.chart.lines().count { it.startsWith("#") } >= 1, "${song.title} has sections")
+            val chart = assertNotNull(song.chart, "${song.title} has a chart")
+            assertEquals(emptyList(), ChordChart.unknownChords(chart, song.key), song.title)
+            assertTrue(chart.lines().count { it.startsWith("#") } >= 1, "${song.title} has sections")
         }
         assertEquals(songs.size, songs.map { it.id }.toSet().size, "ids are unique")
     }
