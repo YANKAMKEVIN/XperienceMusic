@@ -2,7 +2,7 @@
 //   node --test tools/play/play-fiche.test.mjs
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,7 @@ describe('fiche Google Play', () => {
     const d = copie();
     writeFileSync(join(d, 'fr-FR/title.txt'), 'Un titre beaucoup trop long pour Google Play');
     writeFileSync(join(d, 'fr-FR/changelogs/v1.txt'), 'note');
+    rmSync(join(d, 'fr-FR/images/phoneScreenshots'), { recursive: true, force: true }); // une seule capture
     mkdirSync(join(d, 'fr-FR/images/phoneScreenshots'), { recursive: true });
     cpSync(join(d, 'fr-FR/images/icon.png'), join(d, 'fr-FR/images/phoneScreenshots/1.png'));
     const texte = verifierFiche(d).erreurs.join('\n');
