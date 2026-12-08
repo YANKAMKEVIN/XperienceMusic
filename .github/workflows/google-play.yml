@@ -115,6 +115,15 @@ jobs:
         run: |
           bundle exec fastlane interne aab:out/xperiencemusic.aab version_code:"$VERSION_CODE"
           echo "Google Play: versionCode $VERSION_CODE handled for the internal track." >> "$GITHUB_STEP_SUMMARY"
+      - name: Store listing with its images (fastlane supply)
+        if: env.PUBLISH == 'true' && env.HAS_PLAY == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
+        run: |
+          bundle exec fastlane fiche
+          echo "Google Play: store listing sent (texts, icon, banner, screenshots)." >> "$GITHUB_STEP_SUMMARY"
       - name: Nothing sent
         if: env.PUBLISH == 'true' && env.HAS_PLAY != 'true'
         run: |
