@@ -1,7 +1,7 @@
 name: Supabase keep-alive
 
-# Supabase's free plan pauses a project after about a week without activity. Twice a week, this
-# asks the database one harmless question (public.keepalive(), see the migration of the same name)
+# Supabase's free plan pauses a project after about a week without activity. Every day, this
+# asks the database one harmless question (public.keepalive(), which reads a table and writes one row, see migration 20261219000000)
 # so the band's server stays up through weeks when nobody opens the app.
 #
 # Needs two repository secrets (Settings > Secrets and variables > Actions), the same two values as
@@ -12,8 +12,8 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # Mondays and Thursdays at 06:17 UTC: never more than four days apart.
-    - cron: "17 6 * * 1,4"
+    # Every day at 06:17 UTC (GitHub may delay a run by hours): a bare "select now()" was not enough.
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions: {}

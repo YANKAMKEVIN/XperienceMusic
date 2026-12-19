@@ -151,12 +151,15 @@ Le script a ses tests : `python3 -m unittest discover -s supabase/scripts`.
 L'offre gratuite de Supabase met un projet en pause après environ une semaine sans activité (par
 exemple pendant des vacances où personne n'ouvre l'app). Une tâche GitHub
 ([`.github/workflows/supabase-keepalive.yml`](../.github/workflows/supabase-keepalive.yml)) pose
-une question sans conséquence à la base le lundi et le jeudi matin. Deux réglages, une seule fois :
+une question sans conséquence à la base chaque matin. Deux réglages, une seule fois :
 
 1. **Migration.** SQL Editor → New query : colle
    [`supabase/migrations/20261204000000_keepalive.sql`](../supabase/migrations/20261204000000_keepalive.sql)
-   puis **Run**. Elle crée la fonction `keepalive()`, qui renvoie l'heure du serveur et ne lit
-   aucune table.
+   puis **Run**, et de même
+   [`20261219000000_keepalive_real_activity.sql`](../supabase/migrations/20261219000000_keepalive_real_activity.sql).
+   Elles créent la fonction `keepalive()`, qui lit une table, écrit une ligne dans un petit tableau
+   dédié et renvoie l'heure. (Un simple `select now()` ne suffisait pas : Supabase a quand même
+   annoncé une pause.)
 2. **Secrets GitHub.** Sur le dépôt : Settings → Secrets and variables → Actions → New repository
    secret, deux fois, avec les mêmes valeurs que dans `local.properties` :
    `SUPABASE_URL` (l'adresse `https://….supabase.co`) et `SUPABASE_PUBLISHABLE_KEY`
