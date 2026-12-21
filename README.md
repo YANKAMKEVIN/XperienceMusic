@@ -13,6 +13,9 @@ Multiplatform et Compose Multiplatform.
 - **Écoute** : mini-lecteur qui suit d'un écran à l'autre, écran éteint compris.
 - **Ma progression** : parcours des chantres avec exercices validés au micro (justesse et
   tenue de note analysées sur le téléphone, rien n'est enregistré).
+- **Accordeur** : guitare (standard, drop D, un demi-ton plus bas) et basse ; le micro reconnaît la corde,
+  l'aiguille dit trop bas, juste ou trop haut, et chaque corde tenue juste reçoit une coche. Tout est analysé
+  sur le téléphone (Mon compte › Accordeur).
 - **Rôles** : membre (lecture), admin contenu (setlists, chants, versions), Admin++
   (en plus : membres et invitations).
 
@@ -20,7 +23,7 @@ Multiplatform et Compose Multiplatform.
 
 | Module | Rôle |
 |---|---|
-| `core/music` | Théorie musicale en Kotlin pur : accords, Nashville, transposition, détection de hauteur (YIN), son de référence |
+| `core/music` | Théorie musicale en Kotlin pur : accords, Nashville, transposition, détection de hauteur (YIN), son de référence, accordeur (accordages, lecture stable de la corde) |
 | `shared` | L'app : `domain` (règles), `data` (Supabase, mode démo, copies hors ligne), `presentation` (ViewModels), `ui` (Compose) |
 | `androidApp`, `iosApp` | Points d'entrée Android et iOS |
 | `supabase` | Schéma de la base, règles d'accès et leurs tests |

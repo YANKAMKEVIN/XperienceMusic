@@ -36,6 +36,7 @@ import com.xperiencemusic.shared.presentation.onboarding.OnboardingViewModel
 import com.xperiencemusic.shared.presentation.planning.AvailabilityViewModel
 import com.xperiencemusic.shared.presentation.planning.PlanningViewModel
 import com.xperiencemusic.shared.presentation.tabs.TabAlertsViewModel
+import com.xperiencemusic.shared.presentation.tuner.TunerViewModel
 import com.xperiencemusic.shared.presentation.planning.ServiceDetailViewModel
 import com.xperiencemusic.shared.presentation.player.MiniPlayerViewModel
 import com.xperiencemusic.shared.presentation.profile.ProfileViewModel
@@ -130,8 +131,9 @@ class KoinModulesTest {
             koin.get<MembersViewModel>(),
             koin.get<MiniPlayerViewModel>(),
             koin.get<HelpViewModel>(),
+            koin.get<TunerViewModel>(),
         )
-        assertEquals(29, viewModels.size)
+        assertEquals(30, viewModels.size)
     }
 
     @Test

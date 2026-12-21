@@ -68,6 +68,16 @@ object XmIcons {
         }
     }
 
+    /** A dial with its needle: the tuner. */
+    val Tuner: ImageVector by lazy {
+        icon("Tuner") {
+            moveTo(3.5f, 18f); arcToRelative(8.5f, 8.5f, 0f, false, true, 17f, 0f)
+            moveTo(12f, 18f); lineTo(15.5f, 11.5f)
+            moveTo(12f, 6.5f); verticalLineTo(8f)
+            moveTo(6.5f, 20.5f); horizontalLineTo(17.5f)
+        }
+    }
+
     /** A keyboard seen from above. */
     val Piano: ImageVector by lazy {
         icon("Piano") {

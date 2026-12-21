@@ -18,6 +18,7 @@ val featureModules: List<Module> = listOf(
     membersModule,
     playerModule,
     helpModule,
+    tunerModule,
 )
 
 /**
