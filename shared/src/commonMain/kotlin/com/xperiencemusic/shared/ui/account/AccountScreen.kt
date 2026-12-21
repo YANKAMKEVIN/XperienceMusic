@@ -98,12 +98,14 @@ import com.xperiencemusic.shared.resources.account_review
 import com.xperiencemusic.shared.resources.account_role_line
 import com.xperiencemusic.shared.resources.account_title
 import com.xperiencemusic.shared.resources.account_tools
+import com.xperiencemusic.shared.resources.account_tuner
 import com.xperiencemusic.shared.resources.account_validate
 import com.xperiencemusic.shared.resources.action_back
 import com.xperiencemusic.shared.resources.avatar_error_photo
 import com.xperiencemusic.shared.resources.avatar_error_save
 import com.xperiencemusic.shared.resources.avatar_saving
 import com.xperiencemusic.shared.resources.session_sign_out
+import com.xperiencemusic.shared.ui.brand.XmIcons
 import com.xperiencemusic.shared.ui.components.AppCard
 import com.xperiencemusic.shared.ui.components.LoadingIndicator
 import com.xperiencemusic.shared.ui.components.MemberAvatar
@@ -132,6 +134,7 @@ fun AccountScreen(
     onReview: () -> Unit,
     onValidate: () -> Unit,
     onManageMembers: () -> Unit,
+    onTuner: () -> Unit,
     onHelp: () -> Unit,
     onSignOut: () -> Unit,
     viewModel: AccountViewModel = koinViewModel(),
@@ -148,6 +151,7 @@ fun AccountScreen(
         onReview = onReview,
         onValidate = onValidate,
         onManageMembers = onManageMembers,
+        onTuner = onTuner,
         onHelp = onHelp,
         onSignOut = onSignOut,
     )
@@ -165,6 +169,7 @@ fun AccountScreenContent(
     onReview: () -> Unit,
     onValidate: () -> Unit,
     onManageMembers: () -> Unit,
+    onTuner: () -> Unit,
     onHelp: () -> Unit,
     onSignOut: () -> Unit,
 ) {
@@ -219,6 +224,7 @@ fun AccountScreenContent(
             }
             if (state.canReview || state.canManageMembers) Tools(state, onReview, onValidate, onManageMembers)
             AppCard(Modifier.fillMaxWidth()) {
+                MenuRow(XmIcons.Tuner, stringResource(Res.string.account_tuner), onClick = onTuner)
                 MenuRow(Icons.Filled.Info, stringResource(Res.string.account_help), onClick = onHelp)
                 MenuRow(
                     icon = Icons.AutoMirrored.Filled.ExitToApp,
@@ -395,6 +401,6 @@ private fun AccountScreenPreview() = AppTheme {
             ),
         ).copy(toReviewCount = 3),
         onEvent = {}, onPickPhoto = {}, onBack = {}, onEditProfile = {}, onReview = {}, onValidate = {},
-        onManageMembers = {}, onHelp = {}, onSignOut = {},
+        onManageMembers = {}, onTuner = {}, onHelp = {}, onSignOut = {},
     )
 }

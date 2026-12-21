@@ -29,6 +29,7 @@ import com.xperiencemusic.shared.ui.exercise.ExerciseScreen
 import com.xperiencemusic.shared.ui.learning.AssessmentScreen
 import com.xperiencemusic.shared.ui.learning.LearningScreen
 import com.xperiencemusic.shared.ui.learning.PianoScaleScreen
+import com.xperiencemusic.shared.ui.tuner.TunerScreen
 import com.xperiencemusic.shared.ui.library.LibraryScreen
 import com.xperiencemusic.shared.ui.members.MembersScreen
 import com.xperiencemusic.shared.ui.planning.AvailabilityScreen
@@ -304,6 +305,7 @@ private fun NavGraphBuilder.accountGraph(navController: NavHostController, onSig
             onReview = { navController.navigate(VoiceReviewRoute) },
             onValidate = { navController.navigate(GrowthReviewRoute) },
             onManageMembers = { navController.navigate(MembersRoute) },
+            onTuner = { navController.navigate(TunerRoute) },
             onHelp = { navController.navigate(HelpRoute) },
             onSignOut = onSignOut,
         )
@@ -311,4 +313,5 @@ private fun NavGraphBuilder.accountGraph(navController: NavHostController, onSig
     composable<ProfileRoute> { ProfileScreen(onBack = { navController.popBackStack() }) }
     composable<MembersRoute> { MembersScreen(onBack = { navController.popBackStack() }) }
     composable<HelpRoute> { HelpScreen(onBack = { navController.popBackStack() }) }
+    composable<TunerRoute> { TunerScreen(onBack = { navController.popBackStack() }) }
 }

@@ -74,6 +74,21 @@ L'app te rappelle (notifications du téléphone) le mois validé, la veille de l
 service, et les réponses qui manquent. Elle te prévient aussi quand une nouvelle setlist est publiée : sur
 Android dans l'heure qui suit, même app fermée ; sur iPhone à la prochaine ouverture de l'app.
 
+## L'accordeur
+
+Pour accorder une guitare ou une basse : « Mon compte » (ton avatar en haut à droite de Semaine) › « Accordeur ».
+
+1. Choisis l'accordage : guitare standard, guitare drop D, guitare un demi-ton plus bas, ou basse à 4 cordes.
+2. Autorise le micro la première fois. Tout se passe sur ton téléphone : rien n'est enregistré ni envoyé.
+3. Joue une corde à vide. L'accordeur trouve laquelle, affiche la note et l'écart en cents.
+4. L'aiguille à gauche, c'est trop bas : serre la corde. À droite, c'est trop haut : desserre-la. Dans la bande
+   verte, c'est juste.
+5. Une corde tenue juste un instant reçoit une coche. Quand toutes les cordes l'ont, l'accordeur te le dit.
+
+Pour accorder une seule corde, touche-la dans la rangée du bas ; touche-la encore pour revenir à la
+reconnaissance automatique. Le micro n'écoute que quand l'accordeur est à l'écran, et l'écran reste allumé
+pendant ce temps. Joue dans une pièce calme, et une corde à la fois.
+
 ## Ma progression
 
 - Ton parcours a trois niveaux : Débutant, Confirmé, Pro. Chaque niveau a 7 objectifs, avec « Ce qu'on
@@ -94,7 +109,7 @@ copie du téléphone, avec « Réessayer ». Le planning, les validations et l'e
 
 ## Mon compte
 
-Touche ton avatar en haut de Semaine. Tu y changes ton profil, ton avatar ou ta photo, tu ouvres cette aide et
+Touche ton avatar en haut de Semaine. Tu y changes ton profil, ton avatar ou ta photo, tu ouvres l'accordeur et cette aide, et
 tu te déconnectes. « Supprimer mon compte » efface pour de bon ton profil, tes réponses au planning, ta
 progression, tes enregistrements de voix et ta photo ; pour revenir, il faudra une nouvelle invitation. Les
 chants et setlists du groupe restent.

@@ -85,3 +85,7 @@ data object AccountRoute
 /** "Aide", from "Mon compte": the pages of docs/aide for the member's role. */
 @Serializable
 data object HelpRoute
+
+/** "Accordeur", from "Mon compte": guitars and basses, tuned with the microphone. */
+@Serializable
+data object TunerRoute

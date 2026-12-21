@@ -27,7 +27,7 @@ class BundledHelpRepositoryTest {
     fun `la page des membres suit docs-aide-membres`() {
         val page = repository.page(HelpAudience.MEMBERS)
         assertEquals(
-            listOf("Se connecter", "Semaine", "Chants", "Le lecteur", "Planning", "Ma progression", "Sans réseau", "Mon compte"),
+            listOf("Se connecter", "Semaine", "Chants", "Le lecteur", "Planning", "L'accordeur", "Ma progression", "Sans réseau", "Mon compte"),
             page.sections.map { it.title },
         )
         assertTrue(page.sections.all { it.blocks.isNotEmpty() })

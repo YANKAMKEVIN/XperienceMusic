@@ -31,9 +31,9 @@ object Pitch {
         (frequencyToMidi(frequencyHz) - targetMidi) * CENTS_PER_SEMITONE
 
     /** "La3", "Do#4"… using the scientific octave number (middle C = Do4). */
-    fun noteLabel(midi: Int, notation: Notation = Notation.SOLFEGE): String {
+    fun noteLabel(midi: Int, notation: Notation = Notation.SOLFEGE, useFlats: Boolean = false): String {
         val octave = midi / SEMITONES_PER_OCTAVE - 1
-        return NoteNames.name(midi.mod(SEMITONES_PER_OCTAVE), notation, useFlats = false) + octave
+        return NoteNames.name(midi.mod(SEMITONES_PER_OCTAVE), notation, useFlats) + octave
     }
 }
 

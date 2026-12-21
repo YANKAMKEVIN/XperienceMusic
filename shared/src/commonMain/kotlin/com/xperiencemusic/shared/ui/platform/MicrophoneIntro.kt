@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.xperiencemusic.shared.resources.Res
 import com.xperiencemusic.shared.resources.microphone_intro_continue
 import com.xperiencemusic.shared.resources.microphone_intro_later
+import com.xperiencemusic.shared.resources.microphone_intro_listen_instrument
 import com.xperiencemusic.shared.resources.microphone_intro_listen_piano
 import com.xperiencemusic.shared.resources.microphone_intro_listen_voice
 import com.xperiencemusic.shared.resources.microphone_intro_record
@@ -27,6 +28,9 @@ enum class MicrophoneUse {
 
     /** Live notes of the piano, nothing kept (the scale workshop). */
     LISTEN_PIANO,
+
+    /** Live pitch of a guitar or bass, nothing kept (the tuner). */
+    LISTEN_INSTRUMENT,
 
     /** A take the member listens to, then chooses to send (Ma voix, recording for the leader). */
     RECORD,
@@ -84,6 +88,7 @@ private fun MicrophoneIntroDialog(use: MicrophoneUse, onContinue: () -> Unit, on
                     when (use) {
                         MicrophoneUse.LISTEN_VOICE -> Res.string.microphone_intro_listen_voice
                         MicrophoneUse.LISTEN_PIANO -> Res.string.microphone_intro_listen_piano
+                        MicrophoneUse.LISTEN_INSTRUMENT -> Res.string.microphone_intro_listen_instrument
                         MicrophoneUse.RECORD -> Res.string.microphone_intro_record
                     },
                 ),
