@@ -158,3 +158,13 @@ Les textes ci-dessus sont aussi dans ce dossier : c'est lui qui fait foi et qui 
 Ceux qui ont l'ancienne version (APK envoyé à la main) doivent la désinstaller une fois avant : la
 signature change (voir [`release.md`](release.md)). Rien n'est perdu côté serveur ; il faut se
 reconnecter avec un code.
+
+## 6. Les mises à jour chez les testeurs
+
+- Chaque fusion dans `main` envoie une nouvelle version sur la piste interne : le `versionCode` vaut
+  100 + le numéro d'exécution du workflow, et le nom de version devient « 0.2.0.<versionCode> ».
+- L'app demande à Google Play, à chaque ouverture, si une version plus récente existe. Si oui, Play propose de
+  la télécharger pendant que l'app reste utilisable ; une fois téléchargée, l'app propose « Redémarrer ».
+  Hors installation par le Play Store (build de test, APK envoyé à la main), il ne se passe rien.
+- Le Play Store met aussi à jour tout seul, quand « Mise à jour automatique » est activée sur le téléphone. Le
+  tout premier téléchargement d'une nouvelle version peut prendre quelques minutes à apparaître sur Play.
