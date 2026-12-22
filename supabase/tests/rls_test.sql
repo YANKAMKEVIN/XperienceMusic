@@ -504,4 +504,85 @@ do $$ begin
     end;
 end $$;
 reset role;
+-- Push tokens: a member registers a phone, nobody reads the table, and a token follows its latest owner.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+    perform public.register_push_token('token-of-the-admin-phone-0000000001', 'android');
+    begin
+        perform 1 from public.push_tokens limit 1;
+        assert false, 'a member cannot read the token table';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.register_push_token('x', 'android');
+        assert false, 'a token that is too short is refused';
+    exception when check_violation then null;
+    end;
+    begin
+        perform public.register_push_token('token-of-the-admin-phone-0000000001', 'windows');
+        assert false, 'an unknown platform is refused';
+    exception when check_violation then null;
+    end;
+end $$;
+reset role;
+do $$ begin
+    assert (select member_id from public.push_tokens where token = 'token-of-the-admin-phone-0000000001')
+        = '00000000-0000-0000-0000-00000000000a', 'the token belongs to the admin';
+end $$;
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+do $$ begin
+    -- Forgetting someone else's token does nothing.
+    perform public.forget_push_token('token-of-the-admin-phone-0000000001');
+end $$;
+reset role;
+do $$ begin
+    assert (select member_id from public.push_tokens where token = 'token-of-the-admin-phone-0000000001')
+        = '00000000-0000-0000-0000-00000000000a', 'another member cannot forget the admin''s token';
+end $$;
+set role authenticated;
+do $$ begin
+    -- Same phone, another member signs in: the token moves.
+    perform public.register_push_token('token-of-the-admin-phone-0000000001', 'android');
+end $$;
+reset role;
+do $$ begin
+    assert (select member_id from public.push_tokens where token = 'token-of-the-admin-phone-0000000001')
+        = '00000000-0000-0000-0000-00000000000c', 'the token follows the member who signed in last';
+end $$;
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+set role authenticated;
+do $$ begin
+    perform public.forget_push_token('token-of-the-admin-phone-0000000001');
+end $$;
+reset role;
+do $$ begin
+    assert exists (select 1 from public.push_tokens), 'the admin cannot delete the other member''s token';
+end $$;
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+do $$ begin
+    perform public.forget_push_token('token-of-the-admin-phone-0000000001');
+end $$;
+reset role;
+do $$ begin
+    assert not exists (select 1 from public.push_tokens), 'a member forgets their own token';
+end $$;
+
+-- An account that was never invited has no profile and cannot register a phone.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000f');
+set role authenticated;
+do $$ begin
+    begin
+        perform public.register_push_token('token-of-an-uninvited-phone-0000001', 'android');
+        assert false, 'an uninvited account cannot register a token';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
 \echo 'ALL RLS CHECKS PASSED'
