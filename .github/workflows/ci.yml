@@ -10,6 +10,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  android:
+    name: Tests and Android build (Linux)
+    # Fast feedback on a plentiful runner: the macOS job below can wait a long time in GitHub's queue.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        run: ./gradlew :core:music:jvmTest :shared:testAndroidHostTest :shared:checkUiLiterals --continue
+      - name: Android app
+        run: ./gradlew :androidApp:assembleDebug :androidApp:assembleRelease
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-linux
+          path: "**/build/reports/tests/"
+
   app:
     name: Tests and builds (Android + iOS)
     # macOS: the iOS framework needs Xcode's toolchain.
@@ -61,3 +84,8 @@ jobs:
             psql -v ON_ERROR_STOP=1 -q -f "$file"
             echo "::endgroup::"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the notification sender (message, recipients, Google signature)
+        run: node --test --experimental-strip-types supabase/functions/send-push/fcm.test.ts

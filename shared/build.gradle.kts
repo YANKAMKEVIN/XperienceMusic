@@ -148,6 +148,9 @@ kotlin {
             implementation(libs.koin.android)
             // Looks for a new setlist from time to time while the app is closed.
             implementation(libs.androidx.work.runtime)
+            // Push notifications: the phone's Firebase identifier, and the messages sent to it.
+            implementation(project.dependencies.platform(libs.firebase.bom))
+            implementation(libs.firebase.messaging)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

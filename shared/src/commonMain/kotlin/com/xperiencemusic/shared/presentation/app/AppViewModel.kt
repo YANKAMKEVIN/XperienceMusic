@@ -7,7 +7,9 @@ import com.xperiencemusic.shared.domain.usecase.ObserveRemoteLoadFailureUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveSessionUseCase
 import com.xperiencemusic.shared.domain.usecase.RetryRemoteLoadsUseCase
 import com.xperiencemusic.shared.domain.usecase.RetrySessionUseCase
+import com.xperiencemusic.shared.domain.usecase.ForgetPushTokenUseCase
 import com.xperiencemusic.shared.domain.usecase.SignOutUseCase
+import com.xperiencemusic.shared.domain.usecase.SyncPushTokenUseCase
 import com.xperiencemusic.shared.domain.usecase.SyncServiceRemindersUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -57,6 +60,8 @@ class AppViewModel(
     private val retryLoads: RetryRemoteLoadsUseCase,
     syncReminders: SyncServiceRemindersUseCase,
     private val catchUp: CatchUpUseCase,
+    private val syncPushToken: SyncPushTokenUseCase,
+    private val forgetPushToken: ForgetPushTokenUseCase,
 ) : ViewModel() {
     init {
         // After a failure, try again a few times on our own: the network usually comes back within
@@ -75,6 +80,13 @@ class AppViewModel(
                     }
                 }
         }
+
+        // The server learns which phone this member is on, each time someone gets into the app.
+        observeSession()
+            .map { it is SessionState.Ready }
+            .distinctUntilChanged()
+            .onEach { isSignedIn -> if (isSignedIn) syncPushToken() }
+            .launchIn(viewModelScope)
 
         // The phone's planning reminders follow the planning for as long as someone is signed in.
         observeSession()
@@ -111,7 +123,10 @@ class AppViewModel(
 
     private fun signOutNow() {
         _isConfirmingSignOut.value = false
-        viewModelScope.launch { signOut() }
+        viewModelScope.launch {
+            forgetPushToken()
+            signOut()
+        }
     }
 }
 
