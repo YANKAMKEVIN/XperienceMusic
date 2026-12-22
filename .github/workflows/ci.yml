@@ -36,7 +36,7 @@ jobs:
   app:
     name: Tests and builds (Android + iOS)
     # macOS: the iOS framework needs Xcode's toolchain.
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
