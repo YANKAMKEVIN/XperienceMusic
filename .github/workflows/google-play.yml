@@ -82,7 +82,10 @@ jobs:
           XM_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-        run: ./gradlew --no-daemon :androidApp:bundleRelease -Pxm.versionCode="$VERSION_CODE"
+        run: |
+          # The name testers see carries the build number: "0.2.0.117", so two builds are never both "0.2.0".
+          BASE_NAME=$(sed -n 's/^xm.versionName=//p' gradle.properties)
+          ./gradlew --no-daemon :androidApp:bundleRelease -Pxm.versionCode="$VERSION_CODE" -Pxm.versionName="$BASE_NAME.$VERSION_CODE"
       - name: Check the bundle (package, version, signature)
         run: |
           AAB=androidApp/build/outputs/bundle/release/androidApp-release.aab

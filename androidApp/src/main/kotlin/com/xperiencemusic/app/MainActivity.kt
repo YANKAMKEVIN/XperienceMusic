@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        lifecycle.addObserver(AppUpdater(this))
         // Test builds only: the screen stays on while the app is in front, so the phone does not lock
         // in the middle of a QA session. Release builds keep the normal screen timeout.
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {

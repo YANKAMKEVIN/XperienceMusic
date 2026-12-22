@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Xperience Music</string>
+    <string name="update_ready_title">Mise à jour prête</string>
+    <string name="update_ready_message">La nouvelle version d’Xperience Music est téléchargée. Redémarrer l’appli pour l’installer ?</string>
+    <string name="update_ready_restart">Redémarrer</string>
+    <string name="update_ready_later">Plus tard</string>
 </resources>
