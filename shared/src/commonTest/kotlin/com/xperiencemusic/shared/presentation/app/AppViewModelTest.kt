@@ -13,7 +13,11 @@ import com.xperiencemusic.shared.domain.usecase.ObserveRemoteLoadFailureUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveSessionUseCase
 import com.xperiencemusic.shared.domain.usecase.RetryRemoteLoadsUseCase
 import com.xperiencemusic.shared.domain.usecase.RetrySessionUseCase
+import com.xperiencemusic.shared.domain.usecase.ForgetPushTokenUseCase
 import com.xperiencemusic.shared.domain.usecase.SignOutUseCase
+import com.xperiencemusic.shared.domain.usecase.SyncPushTokenUseCase
+import com.xperiencemusic.shared.fakes.FakePushRegistration
+import com.xperiencemusic.shared.fakes.FakePushTokenSource
 import com.xperiencemusic.shared.domain.usecase.SyncServiceRemindersUseCase
 import com.xperiencemusic.shared.fakes.FakeAnnouncedMonthsStore
 import com.xperiencemusic.shared.fakes.FakeKnownSetlistsStore
@@ -55,6 +59,8 @@ class AppViewModelTest {
         listOf(ServiceSignup(LocalDate(2026, 11, 8), "me", true)),
     )
     private val reminders = FakeReminderScheduler()
+    private val pushSource = FakePushTokenSource("tok-1234567890123456789")
+    private val pushRegistration = FakePushRegistration()
     private val songs = songRepository()
     private val setlists = setlistRepository()
     private lateinit var viewModel: AppViewModel
@@ -79,6 +85,8 @@ class AppViewModelTest {
                 FakeKnownSetlistsStore(),
             ) { LocalDateTime(2026, 10, 28, 12, 0) },
             CatchUpUseCase(ObserveSyncStatusUseCase(songs, setlists), loads, RefreshContentUseCase(songs, setlists)),
+            SyncPushTokenUseCase(pushSource, pushRegistration),
+            ForgetPushTokenUseCase(pushSource, pushRegistration),
         )
 
     @AfterTest
@@ -101,6 +109,20 @@ class AppViewModelTest {
         assertFalse(viewModel.isConfirmingSignOut.value)
         assertEquals(AppUiState.SignIn, viewModel.state.value)
         assertEquals(1, wipes)
+    }
+
+    @Test
+    fun `le téléphone est inscrit aux notifications dès que le membre est connecté`() = runTest {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        assertEquals(listOf("tok-1234567890123456789" to "android"), pushRegistration.registered)
+    }
+
+    @Test
+    fun `se déconnecter retire d'abord le téléphone des notifications`() = runTest {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+        viewModel.onEvent(AppEvent.SignOutClicked)
+        viewModel.onEvent(AppEvent.SignOutConfirmed)
+        assertEquals(listOf("tok-1234567890123456789"), pushRegistration.forgotten)
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.xperiencemusic.shared.di
 import com.xperiencemusic.shared.domain.usecase.ChangeAvatarUseCase
 import com.xperiencemusic.shared.domain.usecase.CompleteOnboardingUseCase
 import com.xperiencemusic.shared.domain.usecase.DeleteAccountUseCase
+import com.xperiencemusic.shared.domain.usecase.ForgetPushTokenUseCase
 import com.xperiencemusic.shared.domain.usecase.LoadAvatarPhotoUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveCurrentMemberUseCase
 import com.xperiencemusic.shared.domain.usecase.ObserveRemoteLoadFailureUseCase
@@ -12,6 +13,7 @@ import com.xperiencemusic.shared.domain.usecase.RetryRemoteLoadsUseCase
 import com.xperiencemusic.shared.domain.usecase.RetrySessionUseCase
 import com.xperiencemusic.shared.domain.usecase.SignInWithPasswordUseCase
 import com.xperiencemusic.shared.domain.usecase.SignOutUseCase
+import com.xperiencemusic.shared.domain.usecase.SyncPushTokenUseCase
 import com.xperiencemusic.shared.domain.usecase.UpdateMyProfileUseCase
 import com.xperiencemusic.shared.domain.usecase.VerifySignInCodeUseCase
 import com.xperiencemusic.shared.presentation.account.AccountViewModel
@@ -34,6 +36,8 @@ val sessionModule = module {
     factoryOf(::SignInWithPasswordUseCase)
     factoryOf(::RetrySessionUseCase)
     factoryOf(::SignOutUseCase)
+    factoryOf(::SyncPushTokenUseCase)
+    factoryOf(::ForgetPushTokenUseCase)
     factoryOf(::DeleteAccountUseCase)
     factoryOf(::ObserveRemoteLoadFailureUseCase)
     factoryOf(::RetryRemoteLoadsUseCase)

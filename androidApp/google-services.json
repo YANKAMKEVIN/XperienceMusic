@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "754380495719",
+    "project_id": "xperience-music",
+    "storage_bucket": "xperience-music.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:754380495719:android:d5b637083438319afaadc2",
+        "android_client_info": {
+          "package_name": "com.xperiencemusic.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtPPg-faxGP025HaywVEfH31Y33gEWX_g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kotlinxSerialization) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.googleServices) apply false
 }
 
 // Static analysis on the shared code. The sources are listed by hand because detekt does not know

@@ -13,6 +13,7 @@ import com.xperiencemusic.shared.domain.repository.MembersRepository
 import com.xperiencemusic.shared.domain.repository.MicrophoneInput
 import com.xperiencemusic.shared.domain.repository.ObjectiveRecordingRepository
 import com.xperiencemusic.shared.domain.repository.PlanningRepository
+import com.xperiencemusic.shared.domain.repository.PushTokenSource
 import com.xperiencemusic.shared.domain.repository.SessionResettable
 import com.xperiencemusic.shared.domain.repository.SetlistRepository
 import com.xperiencemusic.shared.domain.repository.SongRepository
@@ -21,6 +22,7 @@ import com.xperiencemusic.shared.domain.usecase.PlaybackController
 import com.xperiencemusic.shared.fakes.FakeAudioPlayer
 import com.xperiencemusic.shared.fakes.FakeFileStore
 import com.xperiencemusic.shared.fakes.FakeMicrophone
+import com.xperiencemusic.shared.fakes.FakePushTokenSource
 import com.xperiencemusic.shared.platform.LocalNotification
 import com.xperiencemusic.shared.platform.NotificationScheduler
 import com.xperiencemusic.shared.presentation.account.AccountViewModel
@@ -81,6 +83,7 @@ class KoinModulesTest {
         single<FileStore> { FakeFileStore() }
         single<MicrophoneInput> { FakeMicrophone(emptyList()) }
         single<NotificationScheduler> { SilentNotificationScheduler() }
+        single<PushTokenSource> { FakePushTokenSource(null) }
     }
 
     private lateinit var app: KoinApplication
