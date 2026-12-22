@@ -61,3 +61,8 @@ jobs:
             psql -v ON_ERROR_STOP=1 -q -f "$file"
             echo "::endgroup::"
           done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the notification sender (message, recipients, Google signature)
+        run: node --test --experimental-strip-types supabase/functions/send-push/fcm.test.ts

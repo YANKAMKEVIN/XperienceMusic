@@ -585,4 +585,16 @@ do $$ begin
 end $$;
 reset role;
 
+-- The log of announced setlists is the server's alone.
+select pg_temp.act_as('00000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin
+    begin
+        perform 1 from public.push_sent;
+        assert false, 'a member cannot read the announcement log';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
 \echo 'ALL RLS CHECKS PASSED'
