@@ -63,6 +63,4 @@ commune devient la clé d'envoi.
 
 ## iPhone
 
-Rien n'est encore branché : il faut un compte Apple Developer pour TestFlight. La version iOS se règle
-dans `iosApp/iosApp/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`), à aligner sur
-`gradle.properties` ce jour-là.
+Workflow « iOS TestFlight », lancé à la main, voir [`ios-testflight.md`](ios-testflight.md). Il faut d'abord les accès Apple Developer.
