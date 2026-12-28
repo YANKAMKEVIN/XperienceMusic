@@ -8,19 +8,22 @@ const AND = 746 / 1440;
 const FPS = 30;
 
 /** Scene lengths in frames; the voice-over lines in [voice] are placed on each scene. */
-export const SCENES = { chaos: 135, logo: 105, semaine: 180, chants: 240, scene: 150, lecteur: 120, planning: 150, progres: 150, outro: 150 } as const;
-const order = ["chaos", "logo", "semaine", "chants", "scene", "lecteur", "planning", "progres", "outro"] as const;
-export const TOTAL = order.reduce((sum, key) => sum + SCENES[key], 0);
+export const SCENES = { chaos: 135, logo: 105, connexion: 135, semaine: 180, chants: 240, scene: 150, lecteur: 120, planning: 150, progres: 150, outro: 150 } as const;
+const order = ["chaos", "logo", "connexion", "semaine", "chants", "scene", "lecteur", "planning", "progres", "outro"] as const;
+/** Scenes overlap by this many frames, so each one cross-fades into the next instead of dipping to black. */
+const OVERLAP = 10;
+export const TOTAL = order.reduce((sum, key) => sum + SCENES[key], 0) - OVERLAP * (order.length - 1);
 
 export const voice = {
-  chaos: "Setlist perdue. Audio dans trois groupes. Accords en photo…",
+  chaos: "Répétition le mardi, service le dimanche, louange le vendredi. Qui sert ? Sur quels chants ?",
   logo: "XperienceMusic. Tout le groupe, au même endroit.",
+  connexion: "Ton responsable t'invite. Un code par e-mail, quelques questions, et tu es dans le groupe.",
   semaine: "La setlist de la semaine, publiée par ton responsable. Tu l'écoutes, tu la télécharges, même sans réseau.",
   chants: "Paroles et accords, dans la tonalité qui t'arrange. En chiffres, en Do-Ré-Mi ou en C-D-E.",
   scene: "Sur scène, le mode plein écran défile pour toi.",
   lecteur: "Un lecteur qui te suit partout, écran éteint, avec la boucle pour répéter un passage.",
-  planning: "Tu réponds à tes dispos en deux touches, et l'app te rappelle la veille.",
-  progres: "Et pour les chantres, des exercices de chant validés au micro.",
+  planning: "Présent ou absent : tu réponds en deux touches, et l'app te rappelle la veille.",
+  progres: "Pour les chantres : des exercices validés au micro, et ta voix envoyée au responsable, qui te répond.",
   outro: "XperienceMusic. Répète mieux. Joue ensemble.",
 } as const;
 
@@ -34,12 +37,12 @@ const Text = ({ kicker, title, x = 140, w = 880 }: { kicker: string; title: stri
 );
 
 const messages = [
-  { text: "Qui a la setlist de dimanche ?", x: 120, y: 150, r: -4, at: 0 },
-  { text: "Tu peux renvoyer l'audio ?", x: 1000, y: 230, r: 3, at: 14 },
-  { text: "C'est dans quelle tonalité ?", x: 380, y: 430, r: -2, at: 28 },
-  { text: "Le lien ne marche plus…", x: 1150, y: 520, r: 4, at: 42 },
-  { text: "accords-dimanche.jpg", x: 150, y: 680, r: 3, at: 56 },
-  { text: "On garde l'intro acoustique ?", x: 820, y: 760, r: -3, at: 70 },
+  { text: "Mardi · Répétition", x: 140, y: 170, r: -4, at: -6 },
+  { text: "Vendredi · Louange libre", x: 1000, y: 250, r: 3, at: 4 },
+  { text: "Dimanche · Service", x: 420, y: 450, r: -2, at: 14 },
+  { text: "Qui chante ? Qui joue ?", x: 1120, y: 540, r: 4, at: 26 },
+  { text: "Quels chants ? Quelle tonalité ?", x: 160, y: 700, r: 3, at: 38 },
+  { text: "Tout le monde est prêt ?", x: 860, y: 770, r: -3, at: 50 },
 ];
 
 const Chaos = () => {
@@ -47,7 +50,7 @@ const Chaos = () => {
   const { fps } = useVideoConfig();
   const out = interpolate(frame, [100, 125], [1, 0], clamp);
   return (
-    <AbsoluteFill style={{ opacity: useFade(SCENES.chaos, 8) }}>
+    <AbsoluteFill style={{ opacity: interpolate(frame, [SCENES.chaos - 12, SCENES.chaos], [1, 0], clamp) }}>
       <Halo x={960} y={450} />
       {messages.map((m, i) => {
         const s = spring({ frame: frame - m.at, fps, config: { damping: 12, stiffness: 160 } });
@@ -84,6 +87,21 @@ const Logo = () => {
   );
 };
 
+const Connexion = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.connexion) }}>
+    <Halo x={500} />
+    <Phone x={560} y={500} height={860} aspect={IOS} tilt={6} duration={SCENES.connexion}><Shot name="connexion" /></Phone>
+    <div style={{ position: "absolute", left: 1010, top: 330, width: 800 }}>
+      <Kicker label="CONNEXION" />
+      <div style={{ marginTop: 34 }}><Words text="Une invitation. Un code. [C'est parti.]" size={80} delay={8} /></div>
+    </div>
+    <Chip text="Invité par ton responsable" x={1330} y={730} at={34} hold={90} />
+    <Chip text="Code à 6 chiffres par e-mail" x={1360} y={810} at={56} hold={74} accent />
+    <Chip text="Prénom · rôle · voix · niveau" x={1360} y={890} at={78} hold={46} />
+    <Subtitle text={voice.connexion} duration={SCENES.connexion} />
+  </AbsoluteFill>
+);
+
 const Semaine = () => (
   <AbsoluteFill style={{ opacity: useFade(SCENES.semaine) }}>
     <Halo x={1380} />
@@ -118,6 +136,7 @@ const Chants = () => {
       </div>
       {frame > 78 && <Chip text={`Notation · ${label}`} x={1400} y={720} at={78} hold={200} accent />}
       <Chip text="Transposition  − Ré +" x={1400} y={830} at={96} hold={170} />
+      <Chip text="Cherche aussi dans les paroles" x={1400} y={760} at={20} hold={52} accent />
       <Subtitle text={voice.chants} duration={SCENES.chants} />
     </AbsoluteFill>
   );
@@ -159,11 +178,12 @@ const Lecteur = () => (
 const Planning = () => (
   <AbsoluteFill style={{ opacity: useFade(SCENES.planning) }}>
     <Halo x={1380} />
-    <Text kicker="PLANNING" title="Tes [dispos] en deux touches." />
+    <Text kicker="PLANNING" title="Présent ou [absent], en deux touches." />
     <Phone x={1380} y={500} height={860} aspect={AND} duration={SCENES.planning}><Shot name="android-planning" /></Phone>
     <Chip text="Mes dispos" x={1000} y={440} at={34} hold={100} accent />
-    <Chip text="Je sers / Pas dispo" x={1020} y={560} at={54} hold={80} />
-    <Chip text="🔔 Rappel la veille" x={1010} y={810} at={78} hold={60} accent />
+    <Chip text="Je sers ✓  ·  Pas dispo ✗" x={1010} y={560} at={54} hold={80} />
+    <Chip text="Rôles manquants signalés" x={1010} y={700} at={70} hold={50} />
+    <Chip text="🔔 Rappel la veille" x={1010} y={810} at={90} hold={50} accent />
     <Subtitle text={voice.planning} duration={SCENES.planning} />
   </AbsoluteFill>
 );
@@ -177,7 +197,8 @@ const Progres = () => (
       <div style={{ marginTop: 34 }}><Words text="Chante. Le micro [valide]." size={92} delay={8} /></div>
     </div>
     <Chip text="Justesse · tenue de note" x={1380} y={720} at={40} hold={90} accent />
-    <Chip text="Rien n'est enregistré" x={1330} y={820} at={62} hold={70} />
+    <Chip text="Rien n'est enregistré" x={1330} y={810} at={62} hold={36} />
+    <Chip text="Envoie ta voix au responsable" x={1400} y={810} at={100} hold={50} accent />
     <Subtitle text={voice.progres} duration={SCENES.progres} />
   </AbsoluteFill>
 );
@@ -214,7 +235,7 @@ const Outro = () => {
   );
 };
 
-const scenes = { chaos: Chaos, logo: Logo, semaine: Semaine, chants: Chants, scene: Scene, lecteur: Lecteur, planning: Planning, progres: Progres, outro: Outro };
+const scenes = { chaos: Chaos, logo: Logo, connexion: Connexion, semaine: Semaine, chants: Chants, scene: Scene, lecteur: Lecteur, planning: Planning, progres: Progres, outro: Outro };
 
 export const XmPresentation = ({ voiceFile }: { voiceFile?: string }) => {
   let from = 0;
@@ -224,7 +245,7 @@ export const XmPresentation = ({ voiceFile }: { voiceFile?: string }) => {
       {order.map((key) => {
         const Scene = scenes[key];
         const start = from;
-        from += SCENES[key];
+        from += SCENES[key] - OVERLAP;
         return (
           <Sequence key={key} from={start} durationInFrames={SCENES[key]}>
             <Scene />
