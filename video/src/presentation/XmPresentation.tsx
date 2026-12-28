@@ -1,0 +1,239 @@
+import React from "react";
+import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Background, C, Monogram, Waves, fontFamily } from "../brand";
+import { Chip, Halo, Kicker, Phone, Shot, Subtitle, Words, clamp, outCubic, useFade } from "./parts";
+
+const IOS = 1206 / 2622;
+const AND = 746 / 1440;
+const FPS = 30;
+
+/** Scene lengths in frames; the voice-over lines in [voice] are placed on each scene. */
+export const SCENES = { chaos: 135, logo: 105, semaine: 180, chants: 240, scene: 150, lecteur: 120, planning: 150, progres: 150, outro: 150 } as const;
+const order = ["chaos", "logo", "semaine", "chants", "scene", "lecteur", "planning", "progres", "outro"] as const;
+export const TOTAL = order.reduce((sum, key) => sum + SCENES[key], 0);
+
+export const voice = {
+  chaos: "Setlist perdue. Audio dans trois groupes. Accords en photo…",
+  logo: "XperienceMusic. Tout le groupe, au même endroit.",
+  semaine: "La setlist de la semaine, publiée par ton responsable. Tu l'écoutes, tu la télécharges, même sans réseau.",
+  chants: "Paroles et accords, dans la tonalité qui t'arrange. En chiffres, en Do-Ré-Mi ou en C-D-E.",
+  scene: "Sur scène, le mode plein écran défile pour toi.",
+  lecteur: "Un lecteur qui te suit partout, écran éteint, avec la boucle pour répéter un passage.",
+  planning: "Tu réponds à tes dispos en deux touches, et l'app te rappelle la veille.",
+  progres: "Et pour les chantres, des exercices de chant validés au micro.",
+  outro: "XperienceMusic. Répète mieux. Joue ensemble.",
+} as const;
+
+const Text = ({ kicker, title, x = 140, w = 880 }: { kicker: string; title: string; x?: number; w?: number }) => (
+  <div style={{ position: "absolute", left: x, top: 330, width: w }}>
+    <Kicker label={kicker} />
+    <div style={{ marginTop: 34 }}>
+      <Words text={title} size={96} delay={8} />
+    </div>
+  </div>
+);
+
+const messages = [
+  { text: "Qui a la setlist de dimanche ?", x: 120, y: 150, r: -4, at: 0 },
+  { text: "Tu peux renvoyer l'audio ?", x: 1000, y: 230, r: 3, at: 14 },
+  { text: "C'est dans quelle tonalité ?", x: 380, y: 430, r: -2, at: 28 },
+  { text: "Le lien ne marche plus…", x: 1150, y: 520, r: 4, at: 42 },
+  { text: "accords-dimanche.jpg", x: 150, y: 680, r: 3, at: 56 },
+  { text: "On garde l'intro acoustique ?", x: 820, y: 760, r: -3, at: 70 },
+];
+
+const Chaos = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const out = interpolate(frame, [100, 125], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ opacity: useFade(SCENES.chaos, 8) }}>
+      <Halo x={960} y={450} />
+      {messages.map((m, i) => {
+        const s = spring({ frame: frame - m.at, fps, config: { damping: 12, stiffness: 160 } });
+        return (
+          <div key={i} style={{ position: "absolute", left: m.x, top: m.y, opacity: Math.min(1, s * 1.5) * out, transform: `translateY(${(1 - s) * 90}px) rotate(${m.r}deg) scale(${0.85 + 0.15 * s}) scale(${1 + (1 - out) * 0.15})`, filter: `blur(${(1 - out) * 14}px)`, fontFamily, fontWeight: 600, fontSize: 40, color: C.snow, padding: "22px 36px", borderRadius: 34, background: i % 2 ? "rgba(109,91,255,.35)" : "rgba(30,28,46,.95)", border: "1.5px solid rgba(255,255,255,.14)", boxShadow: "0 24px 70px rgba(0,0,0,.5)" }}>
+            {m.text}
+          </div>
+        );
+      })}
+      <Subtitle text={voice.chaos} delay={4} duration={SCENES.chaos} />
+    </AbsoluteFill>
+  );
+};
+
+const Logo = () => {
+  const frame = useCurrentFrame();
+  const draw = interpolate(frame, [4, 50], [0, 1], { ...clamp, easing: outCubic });
+  const word = interpolate(frame, [40, 62], [0, 1], { ...clamp, easing: outCubic });
+  return (
+    <AbsoluteFill style={{ opacity: useFade(SCENES.logo, 10) }}>
+      <Halo x={960} y={430} />
+      <div style={{ position: "absolute", top: 150, width: "100%", display: "flex", justifyContent: "center" }}>
+        <Monogram size={360} draw={draw} />
+      </div>
+      <div style={{ position: "absolute", top: 560, width: "100%", textAlign: "center", opacity: word, transform: `translateY(${(1 - word) * 24}px)`, fontFamily }}>
+        <div style={{ fontSize: 120, fontWeight: 900, letterSpacing: "0.12em", color: C.snow }}>XPERIENCE</div>
+        <div style={{ fontSize: 54, fontWeight: 800, letterSpacing: "1em", marginTop: 6, backgroundImage: "linear-gradient(90deg,#B46CFF,#3D7BFF)", WebkitBackgroundClip: "text", color: "transparent" }}>MUSIC</div>
+      </div>
+      <div style={{ position: "absolute", top: 830, left: 0 }}>
+        <Waves width={1920} height={150} reveal={interpolate(frame, [20, 70], [0, 1], clamp)} />
+      </div>
+      <Subtitle text={voice.logo} delay={30} duration={SCENES.logo} />
+    </AbsoluteFill>
+  );
+};
+
+const Semaine = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.semaine) }}>
+    <Halo x={1380} />
+    <Text kicker="CETTE SEMAINE" title="La [setlist] est là." />
+    <Phone x={1380} y={500} height={860} aspect={IOS} duration={SCENES.semaine}><Shot name="semaine" /></Phone>
+    <Chip text="Répétition · mardi" x={930} y={650} at={50} hold={110} />
+    <Chip text="Service · dimanche" x={930} y={730} at={70} hold={90} />
+    <Chip text="Tout écouter ▶" x={1010} y={360} at={100} hold={70} accent />
+    <Chip text="Hors ligne ✓" x={1730} y={860} at={120} hold={50} accent />
+    <Subtitle text={voice.semaine} duration={SCENES.semaine} />
+  </AbsoluteFill>
+);
+
+const Chants = () => {
+  const frame = useCurrentFrame();
+  const a = interpolate(frame, [70, 82], [0, 1], clamp);
+  const b = interpolate(frame, [130, 142], [0, 1], clamp);
+  const c = interpolate(frame, [180, 192], [0, 1], clamp);
+  const label = frame < 130 ? "1 · 4 · 5" : frame < 180 ? "Do · Ré · Mi" : "C · D · E";
+  return (
+    <AbsoluteFill style={{ opacity: useFade(SCENES.chants) }}>
+      <Halo x={500} />
+      <Phone x={560} y={500} height={860} aspect={IOS} tilt={6} duration={SCENES.chants}>
+        <Shot name="chants" />
+        <div style={{ position: "absolute", inset: 0, opacity: a }}><Shot name="chant-nashville" /></div>
+        <div style={{ position: "absolute", inset: 0, opacity: b }}><Shot name="chant-solfege" /></div>
+        <div style={{ position: "absolute", inset: 0, opacity: c }}><Shot name="chant-lettres" /></div>
+      </Phone>
+      <div style={{ position: "absolute", left: 1010, top: 330, width: 800 }}>
+        <Kicker label="LES CHANTS" />
+        <div style={{ marginTop: 34 }}><Words text="Dans la tonalité [qui t'arrange]." size={92} delay={8} /></div>
+      </div>
+      {frame > 78 && <Chip text={`Notation · ${label}`} x={1400} y={720} at={78} hold={200} accent />}
+      <Chip text="Transposition  − Ré +" x={1400} y={830} at={96} hold={170} />
+      <Subtitle text={voice.chants} duration={SCENES.chants} />
+    </AbsoluteFill>
+  );
+};
+
+const Scene = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.scene) }}>
+    <Halo x={1380} />
+    <Text kicker="MODE SCÈNE" title="Les paroles [défilent] pour toi." />
+    <Phone x={1380} y={500} height={860} aspect={IOS} duration={SCENES.scene}>
+      <Shot name="chant-nashville" />
+      <div style={{ position: "absolute", inset: 0, opacity: interpolate(useCurrentFrame(), [28, 40], [0, 1], clamp) }}><Shot name="scene" /></div>
+    </Phone>
+    <Chip text="Plein écran" x={1000} y={400} at={30} hold={100} />
+    <Chip text="Défilement auto ▶" x={1000} y={760} at={55} hold={80} accent />
+    <Chip text="A−   A+" x={1000} y={850} at={75} hold={60} />
+    <Subtitle text={voice.scene} duration={SCENES.scene} />
+  </AbsoluteFill>
+);
+
+const Lecteur = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.lecteur) }}>
+    <Halo x={500} />
+    <Phone x={560} y={500} height={860} aspect={IOS} tilt={6} duration={SCENES.lecteur}>
+      <Shot name="semaine-mini" />
+      <div style={{ position: "absolute", inset: 0, opacity: interpolate(useCurrentFrame(), [34, 46], [0, 1], clamp) }}><Shot name="lecteur" /></div>
+    </Phone>
+    <div style={{ position: "absolute", left: 1010, top: 330, width: 800 }}>
+      <Kicker label="ÉCOUTE" />
+      <div style={{ marginTop: 34 }}><Words text="Il te suit [partout]." size={96} delay={8} /></div>
+    </div>
+    <Chip text="Écran éteint ✓" x={1300} y={760} at={46} hold={70} accent />
+    <Chip text="Boucle A–B" x={1250} y={840} at={62} hold={54} />
+    <Chip text="Vitesse 0,75×" x={1300} y={920} at={78} hold={38} />
+    <Subtitle text={voice.lecteur} duration={SCENES.lecteur} />
+  </AbsoluteFill>
+);
+
+const Planning = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.planning) }}>
+    <Halo x={1380} />
+    <Text kicker="PLANNING" title="Tes [dispos] en deux touches." />
+    <Phone x={1380} y={500} height={860} aspect={AND} duration={SCENES.planning}><Shot name="android-planning" /></Phone>
+    <Chip text="Mes dispos" x={1000} y={440} at={34} hold={100} accent />
+    <Chip text="Je sers / Pas dispo" x={1020} y={560} at={54} hold={80} />
+    <Chip text="🔔 Rappel la veille" x={1010} y={810} at={78} hold={60} accent />
+    <Subtitle text={voice.planning} duration={SCENES.planning} />
+  </AbsoluteFill>
+);
+
+const Progres = () => (
+  <AbsoluteFill style={{ opacity: useFade(SCENES.progres) }}>
+    <Halo x={500} />
+    <Phone x={560} y={500} height={860} aspect={AND} tilt={6} duration={SCENES.progres}><Shot name="android-progression" /></Phone>
+    <div style={{ position: "absolute", left: 1010, top: 330, width: 800 }}>
+      <Kicker label="MA PROGRESSION" />
+      <div style={{ marginTop: 34 }}><Words text="Chante. Le micro [valide]." size={92} delay={8} /></div>
+    </div>
+    <Chip text="Justesse · tenue de note" x={1380} y={720} at={40} hold={90} accent />
+    <Chip text="Rien n'est enregistré" x={1330} y={820} at={62} hold={70} />
+    <Subtitle text={voice.progres} duration={SCENES.progres} />
+  </AbsoluteFill>
+);
+
+const Outro = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const rise = (delay: number) => spring({ frame: frame - delay, fps, config: { damping: 200 } });
+  const fan = (index: number, name: string, aspect: number) => {
+    const s = rise(10 + index * 8);
+    const h = index === 1 ? 740 : 600;
+    return (
+      <Phone key={name} x={1400 + (index - 1) * 235} y={index === 1 ? 470 : 520} height={h} aspect={aspect} enter={10 + index * 8} tilt={(index - 1) * -10} push={0.02} duration={SCENES.outro}>
+        <Shot name={name} opacity={s} />
+      </Phone>
+    );
+  };
+  return (
+    <AbsoluteFill style={{ opacity: useFade(SCENES.outro, 14) }}>
+      <Halo x={1380} />
+      <div style={{ position: "absolute", left: 140, top: 300 }}>
+        <Monogram size={170} draw={1} />
+        <div style={{ marginTop: 20 }}><Words text="Répète mieux." size={104} delay={6} /></div>
+        <Words text="[Joue ensemble.]" size={104} delay={22} />
+        <div style={{ fontFamily, fontWeight: 600, fontSize: 38, color: C.mist, marginTop: 40, opacity: interpolate(frame, [50, 70], [0, 1], clamp) }}>
+          Android et iPhone · XperienceMusic
+        </div>
+      </div>
+      {fan(0, "chants", IOS)}
+      {fan(2, "progression", IOS)}
+      {fan(1, "semaine", IOS)}
+      <Subtitle text={voice.outro} delay={6} duration={SCENES.outro} />
+    </AbsoluteFill>
+  );
+};
+
+const scenes = { chaos: Chaos, logo: Logo, semaine: Semaine, chants: Chants, scene: Scene, lecteur: Lecteur, planning: Planning, progres: Progres, outro: Outro };
+
+export const XmPresentation = ({ voiceFile }: { voiceFile?: string }) => {
+  let from = 0;
+  return (
+    <AbsoluteFill>
+      <Background />
+      {order.map((key) => {
+        const Scene = scenes[key];
+        const start = from;
+        from += SCENES[key];
+        return (
+          <Sequence key={key} from={start} durationInFrames={SCENES[key]}>
+            <Scene />
+          </Sequence>
+        );
+      })}
+      <Audio src={staticFile("audio/fond.m4a")} volume={voiceFile ? 0.18 : 0.5} />
+      {voiceFile && <Audio src={staticFile(voiceFile)} />}
+    </AbsoluteFill>
+  );
+};
+export { FPS };
