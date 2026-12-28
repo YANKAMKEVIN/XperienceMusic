@@ -36,6 +36,12 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
 
+      # La compilation release du framework Kotlin manque de mémoire avec le réglage du dépôt.
+      - name: Plus de mémoire pour Gradle
+        run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> "$HOME/.gradle/gradle.properties"
+
       - name: Vérifier les secrets
         if: github.event_name == 'workflow_dispatch'
         env:
