@@ -1,0 +1,38 @@
+# Publier sur TestFlight
+
+Le workflow **iOS TestFlight** construit l'app `com.xperiencemusic.app`, la signe et l'envoie sur App Store Connect. Il ne se lance qu'à la main.
+
+## À faire une fois
+
+Le **titulaire** est le propriétaire du compte Apple Developer (ou un administrateur).
+
+1. **Titulaire** : enregistrer l'identifiant `com.xperiencemusic.app` (Certificates, Identifiers & Profiles → Identifiers).
+2. **Titulaire ou App Manager** : créer la fiche de l'app dans App Store Connect avec cet identifiant.
+3. **Titulaire** : créer une clé API d'équipe, rôle App Manager (Utilisateurs et accès → Intégrations). Le fichier `.p8` ne se télécharge qu'une fois.
+4. **Développeur** : sur son Mac, Trousseaux d'accès → Assistant de certification → Demander un certificat à une autorité de certification → enregistrer sur disque. Envoyer le fichier `.certSigningRequest` au titulaire.
+5. **Titulaire** : créer un certificat **Apple Distribution** avec cette demande, puis un profil **App Store Connect** pour `com.xperiencemusic.app` avec ce certificat. Envoyer le `.cer` et le `.mobileprovision`.
+6. **Développeur** : double-cliquer sur le `.cer`, puis dans Trousseaux d'accès exporter le certificat avec sa clé privée en `.p12`, avec un mot de passe.
+
+## Les secrets GitHub
+
+Dépôt → Settings → Secrets and variables → Actions. Ne jamais les coller ailleurs, le dépôt est public. `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` sont les mêmes que pour Google Play (voir `google-play.md`).
+
+Le certificat, la clé API et l'identifiant d'équipe sont les mêmes pour ICC Poissy ; seul le profil est propre à chaque app.
+
+| Secret | Contenu |
+|---|---|
+| `APPLE_TEAM_ID` | identifiant de l'équipe (10 caractères, page Membership) |
+| `ASC_KEY_ID` | Key ID de la clé API |
+| `ASC_ISSUER_ID` | Issuer ID |
+| `ASC_KEY_P8` | tout le contenu du fichier `.p8` |
+| `IOS_CERT_P12_BASE64` | `base64 -i certificat.p12 \| pbcopy` |
+| `IOS_CERT_PASSWORD` | mot de passe du `.p12` |
+| `IOS_PROFILE_BASE64` | `base64 -i profil.mobileprovision \| pbcopy` |
+
+## Publier une version
+
+Actions → **iOS TestFlight** → Run workflow. Le numéro de build est celui de l'exécution. La version affichée est `xm.versionName` de `gradle.properties`.
+
+Les notifications push ne sont branchées que sur Android.
+
+Une fois le build traité par Apple, l'ajouter à un groupe de testeurs dans App Store Connect → TestFlight. Des testeurs externes demandent une première revue par Apple.
