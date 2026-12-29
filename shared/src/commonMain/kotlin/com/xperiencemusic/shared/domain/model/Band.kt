@@ -11,6 +11,8 @@ data class BandMember(
     val voicePart: VoicePart?,
     /** Null until onboarding. */
     val level: Level? = null,
+    /** Null until they pick one: their initials are shown. */
+    val avatar: Avatar? = null,
 )
 
 /** An email allowed in, whose owner has not signed in yet. */

@@ -78,7 +78,7 @@ class MembersViewModel(
     }
 
     private fun memberOf(id: String): BandMember? = state.value.members.firstOrNull { it.id == id }?.let {
-        BandMember(it.id, it.email, it.name.takeIf { _ -> it.hasOnboarded }, it.role, it.instrument, it.voicePart, it.level)
+        BandMember(it.id, it.email, it.name.takeIf { _ -> it.hasOnboarded }, it.role, it.instrument, it.voicePart, it.level, it.avatar)
     }
 
     private fun perform(onSuccess: (MembersForm) -> MembersForm = { it }, action: suspend () -> DomainResult<*>) {
@@ -108,6 +108,7 @@ fun deriveMembersState(band: Band, me: Member?, form: MembersForm): MembersUiSta
             voicePart = it.voicePart,
             isMe = it.id == me?.id,
             level = it.level,
+            avatar = it.avatar,
         )
     }
     return MembersUiState(

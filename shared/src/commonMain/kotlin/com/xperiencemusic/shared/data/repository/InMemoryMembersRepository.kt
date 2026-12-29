@@ -30,7 +30,7 @@ class InMemoryMembersRepository(private val sessions: SessionRepository) : Membe
     override fun observeMembers(): Flow<List<BandMember>> =
         combine(others, sessions.observeSession()) { list, session ->
             val me = (session as? SessionState.Ready)?.member?.let {
-                BandMember(it.id, DEMO_EMAIL, it.profile.displayName, it.role, it.profile.instrument, it.profile.voicePart, it.profile.level)
+                BandMember(it.id, DEMO_EMAIL, it.profile.displayName, it.role, it.profile.instrument, it.profile.voicePart, it.profile.level, it.avatar)
             }
             listOfNotNull(me) + list
         }
