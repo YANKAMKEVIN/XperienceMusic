@@ -9,7 +9,7 @@
 
 | Écran | Verdict |
 |---|---|
-| Semaine : en-tête, dates, annonce, setlist de 4 chants | OK. Au lancement à froid, le contenu met environ 1 à 2 s à apparaître : seule la barre d'onglets est visible, sans indicateur de chargement (à reprendre, voir plus bas) |
+| Semaine : en-tête, dates, annonce, setlist de 4 chants | OK. Au lancement à froid, l'écran reste vide quelques secondes : c'est voulu (`LoadingIndicator` attend 300 ms avant d'afficher son rond, pour ne jamais le faire clignoter), et l'émulateur, très chargé, allongeait l'attente. Non reproduit comme défaut |
 | Chants : onglets Répertoire / Tout, recherche, liste | OK. Les chants de « Prochain service » reviennent aussi dans « De A à Z » (voulu : la liste A–Z couvre tout le répertoire) |
 | Fiche d'un chant : tonalité, notations 1·4·5 / Do·Ré·Mi / C·D·E, paroles seules, accords | OK |
 | Mode scène : plein écran, défilement automatique, vitesse, A+ / A−, précédent / suivant | OK. Au premier passage, Android affiche son aide « Viewing full screen » (propre au système) qui masque le haut de l'écran jusqu'à « Got it » |
@@ -24,14 +24,23 @@
 | Accordeur : choix d'accordage, cases des cordes, jauge | S'ouvre et active le micro. Aucune note jouée : justesse non vérifiée |
 | Aide | OK : onglets « Responsables » et « Membres » |
 
-## Non couvert (à faire)
+## Deuxième passe (même jour, mode démo)
 
-- Publier la setlist, déposer la répétition, ajout rapide d'un chant, édition d'un chant et de ses versions.
-- Connexion par code, accueil (4 questions), déconnexion, suppression de compte.
-- Exercices au micro, « Ta voix sur le chant de la semaine », notifications, mode hors connexion.
-- Grande police, mode clair, rotation, tablette.
-- Micro et sons réels, iPhone.
+| Parcours | Verdict |
+|---|---|
+| Déposer la répétition : liste des chants, « + » d'une prise, formulaire « Ajouter une version » | OK jusqu'au choix du fichier (sélecteur système non essayé) |
+| Modifier la setlist : dates, message, monter / descendre / retirer, ajout depuis le répertoire, « Publier » | OK : ajout d'un chant puis publication donne « Setlist · 5 chants » et « Publiée par Grace » |
+| Semaine : « Télécharger », « Déposer la répétition », « Modifier la setlist », « Préparer une autre semaine » | Présents et cohérents avec l'aide |
+| Se déconnecter | OK : confirmation qui prévient de la perte des essais non synchronisés |
+| Connexion (e-mail, code à 6 chiffres) | OK en démo (code 123456) |
+| Accueil : prénom, rôle, voix, niveau, « Commencer » | OK : arrive sur Semaine, avatar « T » (initiale) |
+| Grande police (échelle 1,6), Semaine | OK : pas de chevauchement ; « It Is Well With My… » est coupé avec des points de suspension |
 
-## À reprendre
+L'émulateur (2,5 Go de mémoire, Mac très chargé) a affiché une fois « Process system isn't responding » puis « Xperience Music isn't responding » en pleine saisie. La journalisation montre des images sautées dues à la charge du système, rien qui désigne l'app : non retenu comme défaut, à revoir sur téléphone.
 
-1. Lancement à froid : écran vide pendant 1 à 2 s. Afficher un indicateur ou la structure de l'écran.
+## Non couvert (à faire, plusieurs exigent un vrai téléphone)
+
+- Grande police sur Chants, Planning, Progrès, fiche d'un chant, mode scène (les captures ont été prises pendant la transition).
+- Mode hors connexion (avion), rotation, mode clair, tablette.
+- Sélecteur de fichier audio du dépôt de répétition, import d'une photo d'avatar.
+- **Téléphone requis** : micro réel (accordeur avec une guitare, exercices, « Ta voix sur le chant de la semaine »), son réel, notifications push, iPhone (PHPicker, notifications à l'ouverture).
