@@ -332,7 +332,7 @@ export const XmPresentation = ({ voiceFile }: { voiceFile?: string }) => {
           </Sequence>
         );
       })}
-      <Audio src={staticFile("audio/fond.m4a")} volume={voiceFile ? 0.18 : 0.5} />
+      <Audio src={staticFile("audio/fond.m4a")} volume={voiceFile ? 0.2 : 0.5} />
       {voiceFile && <Audio src={staticFile(voiceFile)} />}
     </AbsoluteFill>
   );
