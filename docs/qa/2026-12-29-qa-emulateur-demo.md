@@ -38,9 +38,21 @@
 
 L'émulateur (2,5 Go de mémoire, Mac très chargé) a affiché une fois « Process system isn't responding » puis « Xperience Music isn't responding » en pleine saisie. La journalisation montre des images sautées dues à la charge du système, rien qui désigne l'app : non retenu comme défaut, à revoir sur téléphone.
 
+## Troisième passe (mode avion, paysage, clair, grande police)
+
+| Parcours | Verdict |
+|---|---|
+| Mode avion : Semaine, Chants, Planning, Progrès, puis relance de l'app | OK. Le contenu déjà chargé reste lisible. La démo n'utilise pas le réseau : le comportement avec un vrai serveur coupé (bandeau, nouvelle tentative) reste à voir avec la vraie base |
+| Rotation en paysage : Chants, fiche d'un chant | OK : une barre d'onglets verticale à gauche, la liste et la fiche utilisent la largeur. Semaine, Planning, Progrès et mode scène n'ont pas été capturés en paysage (l'émulateur lent a pris des captures avant la rotation) |
+| Mode clair | Sans objet : l'app n'a qu'un thème sombre (`darkColorScheme` seul), quel que soit le réglage du système |
+| Grande police (1,6) : Semaine, Chants, Planning, Progrès | OK, sauf un défaut léger : sur Chants, l'onglet « Notre répertoire · 6 » est coupé en « Notre répertoi… » |
+
+## À corriger
+
+1. Chants, police agrandie : le libellé de l'onglet « Notre répertoire » est tronqué. Permettre deux lignes ou raccourcir (« Répertoire »).
+
 ## Non couvert (à faire, plusieurs exigent un vrai téléphone)
 
-- Grande police sur Chants, Planning, Progrès, fiche d'un chant, mode scène (les captures ont été prises pendant la transition).
-- Mode hors connexion (avion), rotation, mode clair, tablette.
+- Grande police sur Mon compte, fiche d'un chant, mode scène, Aide, formulaires ; paysage sur Semaine, Planning, Progrès, mode scène.
 - Sélecteur de fichier audio du dépôt de répétition, import d'une photo d'avatar.
-- **Téléphone requis** : micro réel (accordeur avec une guitare, exercices, « Ta voix sur le chant de la semaine »), son réel, notifications push, iPhone (PHPicker, notifications à l'ouverture).
+- **Téléphone requis** : micro réel (accordeur avec une guitare, exercices, « Ta voix sur le chant de la semaine »), son réel, notifications push, bandeau hors connexion avec un vrai serveur, iPhone (PHPicker, notifications à l'ouverture).
