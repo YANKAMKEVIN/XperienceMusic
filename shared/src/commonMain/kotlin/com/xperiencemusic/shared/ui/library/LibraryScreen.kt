@@ -240,7 +240,8 @@ private fun LibraryTabs(state: LibraryUiState, onEvent: (LibraryEvent) -> Unit) 
                 shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
                 // The check mark would push the count out of a narrow screen.
                 icon = {},
-                label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // Two lines: with a large system font "Notre répertoire · 6" no longer fits on one.
+                label = { Text(label, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.choiceState(selected),
             )
         }
