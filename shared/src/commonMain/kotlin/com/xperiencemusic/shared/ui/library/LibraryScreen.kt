@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
@@ -231,7 +233,7 @@ private fun LibraryTabs(state: LibraryUiState, onEvent: (LibraryEvent) -> Unit) 
         LibraryTab.REPERTOIRE to stringResource(Res.string.library_tab_repertoire, state.repertoireCount),
         LibraryTab.CATALOGUE to stringResource(Res.string.library_tab_catalogue, state.catalogueCount),
     )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
         tabs.forEachIndexed { index, (tab, label) ->
             val selected = state.tab == tab
             SegmentedButton(
@@ -242,7 +244,7 @@ private fun LibraryTabs(state: LibraryUiState, onEvent: (LibraryEvent) -> Unit) 
                 icon = {},
                 // Two lines: with a large system font "Notre répertoire · 6" no longer fits on one.
                 label = { Text(label, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis) },
-                modifier = Modifier.choiceState(selected),
+                modifier = Modifier.fillMaxHeight().choiceState(selected),
             )
         }
     }
