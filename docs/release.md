@@ -63,4 +63,4 @@ commune devient la clé d'envoi.
 
 ## iPhone
 
-Workflow « iOS TestFlight », lancé à la main, voir [`ios-testflight.md`](ios-testflight.md). Il faut d'abord les accès Apple Developer.
+Workflow « iOS TestFlight », lancé à chaque fusion dans `main` (ou à la main), voir [`ios-testflight.md`](ios-testflight.md). Il faut d'abord les accès Apple Developer.
