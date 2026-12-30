@@ -332,7 +332,7 @@ export const XmPresentation = ({ voiceFile }: { voiceFile?: string }) => {
           </Sequence>
         );
       })}
-      <Audio src={staticFile("audio/fond.m4a")} volume={voiceFile ? 0.2 : 0.5} />
+      <Audio src={staticFile(voiceFile ? "audio/musique-elevenlabs.mp3" : "audio/fond.m4a")} volume={(f) => (voiceFile ? 0.26 : 0.5) * interpolate(f, [TOTAL - 45, TOTAL - 1], [1, 0], clamp)} />
       {voiceFile && <Audio src={staticFile(voiceFile)} />}
     </AbsoluteFill>
   );
