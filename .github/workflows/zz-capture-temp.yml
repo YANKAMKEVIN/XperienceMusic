@@ -1,0 +1,31 @@
+name: Capture temporaire
+on:
+  push:
+    branches: [claude/project-thread-oe7qll]
+jobs:
+  capture:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: |
+          mkdir -p "$HOME/.gradle"
+          echo "org.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8" >> "$HOME/.gradle/gradle.properties"
+      - run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid"
+          xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+            -destination "id=$udid" -derivedDataPath build/dd PRODUCT_BUNDLE_IDENTIFIER=com.xperiencemusic.app CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E 'error:|^e:' build.log | head -30; exit 1; }
+          app=$(find build/dd/Build/Products -maxdepth 2 -name '*.app' | head -1)
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl launch "$udid" com.xperiencemusic.app
+          sleep 25
+          xcrun simctl io "$udid" screenshot shot.png
+          sips -Z 1100 -s format jpeg -s formatOptions 60 shot.png --out shot.jpg >/dev/null
+          echo BEGINIMG; base64 -i shot.jpg | fold -w 1000; echo ENDIMG
