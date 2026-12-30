@@ -55,6 +55,7 @@ fun ProfileDto.toBandMember() = BandMember(
     instrument = enumOrNull<Instrument>(instrument),
     voicePart = enumOrNull<VoicePart>(voicePart),
     level = enumOrNull<Level>(level),
+    avatar = decodeAvatar(avatar),
 )
 
 fun InvitationDto.toDomain() = Invitation(email = email, role = enumOrNull<Role>(role) ?: Role.MEMBER)

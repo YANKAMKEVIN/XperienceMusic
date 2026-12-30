@@ -64,7 +64,9 @@ import com.xperiencemusic.shared.domain.model.Instrument
 import com.xperiencemusic.shared.domain.model.Role
 import com.xperiencemusic.shared.domain.model.VoicePart
 import com.xperiencemusic.shared.presentation.members.InvitationRowUi
+import com.xperiencemusic.shared.presentation.common.MemberAvatarUi
 import com.xperiencemusic.shared.presentation.members.MemberRowUi
+import com.xperiencemusic.shared.ui.components.MemberAvatar
 import com.xperiencemusic.shared.presentation.members.MembersEvent
 import com.xperiencemusic.shared.presentation.members.MembersMessage
 import com.xperiencemusic.shared.presentation.members.MembersUiState
@@ -246,7 +248,7 @@ private fun InviteCard(state: MembersUiState, onEvent: (MembersEvent) -> Unit) {
 private fun MemberRow(member: MemberRowUi, onEvent: (MembersEvent) -> Unit) {
     AppCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Initial(member.name, member.role)
+            Initial(member)
             // The name gets the whole width; level and role share a second line, so neither is
             // ever broken in the middle of a word.
             Column(Modifier.weight(1f).padding(start = Spacing.m)) {
@@ -382,19 +384,18 @@ private fun MembersScreenPreview() {
     }
 }
 
-/** Initials instead of photos keep the list calm; the ring tells the role at a glance. */
+/** The member's avatar (or initials until they pick one), ringed in their role colour. */
 @Composable
-private fun Initial(name: String, role: Role) {
-    val ring = roleColor(role)
+private fun Initial(member: MemberRowUi) {
+    val ring = roleColor(member.role)
     Box(
         Modifier
             .size(INITIAL_SIZE)
             .border(Sizes.stroke, ring, CircleShape)
-            .padding(INITIAL_RING_GAP)
-            .background(ring.copy(alpha = 0.18f), CircleShape),
+            .padding(INITIAL_RING_GAP),
         contentAlignment = Alignment.Center,
     ) {
-        Text(name.firstOrNull()?.uppercase() ?: "?", style = MaterialTheme.typography.titleMedium)
+        MemberAvatar(MemberAvatarUi(member.name, member.avatar), INITIAL_SIZE - INITIAL_RING_GAP * 2)
     }
 }
 

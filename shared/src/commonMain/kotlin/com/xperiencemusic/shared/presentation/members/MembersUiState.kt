@@ -1,5 +1,6 @@
 package com.xperiencemusic.shared.presentation.members
 
+import com.xperiencemusic.shared.domain.model.Avatar
 import com.xperiencemusic.shared.domain.model.Instrument
 import com.xperiencemusic.shared.domain.model.Level
 import com.xperiencemusic.shared.domain.model.Role
@@ -30,6 +31,8 @@ data class MemberRowUi(
     val isMe: Boolean,
     /** Null until onboarding. */
     val level: Level? = null,
+    /** The avatar or photo they picked; null shows their initials. */
+    val avatar: Avatar? = null,
 )
 
 data class InvitationRowUi(val email: String, val role: Role)
